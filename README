@@ -1,6 +1,46 @@
-A 2D flying game engine. 
+The Republic's Dragon
+=====================
 
-The game now implemented is a dragon flying game.
+A Revolutionary War 2D dragon-flying game packed into a single, zero-build HTML file (`index.html`). Open it in any modern browser to play.
 
-The entire project is one HTML file, or to be more specific a Javascript file with a few lines of HTML to make it display as a canvas.
+Controls
+--------
+- Desktop (Keyboard):
+  - `Arrow Keys` or `WASD` — Turn left/right and speed up / slow down
+  - `Space` — Hold to breathe fire (watch the overheat gauge!)
+  - `Enter` — Advance past splash cards or proceed to the next campaign level on victory
+  - `P` or `Esc` — Pause / Resume
+  - `R` — Restart level
+  - `M` — Mute / Unmute procedural audio
+  - `F` — Toggle FPS readout
+- Touch Devices:
+  - Drag anywhere on the canvas to steer with the virtual joystick
+  - Hold the `FIRE` button to breathe fire
+- Mobile Tilt (Optional):
+  - On **iOS 13+**, tap **Enable Tilt** to prompt for motion permission
+  - On **Android** and other secure contexts, motion sensors listen automatically once detected
+  - Tilt left/right to turn, forward/back to adjust speed
+  - Tap **Recalibrate** anytime to re-center your resting angle, or **Disable Tilt** to turn tilt steering off
+  - Note: Mobile motion sensors require a secure **HTTPS** context in modern browsers. Keyboard and touch controls remain available even without HTTPS or sensor access.
 
+Key Features
+------------
+- Single-file, zero-build `'use strict'` HTML5 Canvas engine with fixed-timestep (60 Hz) simulation and interpolation
+- Illustrated parchment-and-pastoral battlefield aesthetic with contour-shaded topographic hills, soft radial cloud shadows, and sepia cartographic borders (landward-only on coastal maps)
+- Chronological **1774 → 1781** campaign with a progressive tutorial arc:
+  - *Boston Mobs* (June 1774): flame banked by order—swoop low to intimidate and scatter 60 crowds without bloodshed
+  - *Lexington & Concord* (April 1775): fire breath against colonial supply wagons under dawn mist
+  - *Green Mountain Boys* (Winter 1775–76): telegraphed artillery cannons in falling winter snow
+  - *Evacuation of Boston* (March 1776): break with the Crown and switch to the Continental Army during a storm
+  - *The Battle of Brooklyn* (August 1776), *New York City* (September 1776), *Battle of Princeton* (January 1777), *Saratoga* (Sept–Oct 1777)
+  - *Setauket By Night* (Late 1778): coastal moonlit night mission honoring **Anna Smith Strong**'s fluttering clothesline signal (black petticoat and white handkerchiefs on Strong's Neck), **Austin Roe**'s lantern-lit relay tavern, and **Caleb Brewster**'s whaleboat on Long Island Sound
+  - *Charleston* (April–May 1780): storm-swept siege batteries
+  - *Yorktown* (October 1781): coastal & naval finale with organic shoreline surf, siege redoubts, supply depots, and trapped British frigates patrolling the York River firing telegraphed 5-cannonball broadside salvos
+- Distinct campaign level moods: Pastoral (*Boston Mobs*), Dawn mist (*Lexington & Concord*, *The Battle of Brooklyn*), Winter snow (*Green Mountain Boys*, *Battle of Princeton*), Golden autumn (*New York City*, *Saratoga*, *Yorktown*), Moonlit night (*Setauket By Night* with lantern beacons and glowing fire), and Storm (*Evacuation of Boston*, *Charleston* with rain and distant lightning)
+- Grounded dragon animation with offset drop shadow, banking roll, tail sway, world-space particle fire arcs, black-powder smoke, organic scorch decals, staggered floating score callouts, and near-miss cannonball `GRAZE!` bonuses
+- Allied infantry squads form cohesive firing lines in opposite uniforms (marked with subtle emerald ground rings) and exchange light skirmish fire with nearby enemy soldiers—watch your fire (**3-strike friendly-fire** defeat; `FF 1/3` appears only after a strike) and protect your troops (`ALLIES X/Y`) as well as key VIP units: the East River evacuation boat (*The Battle of Brooklyn*), Continental field HQ (*Saratoga*), Caleb Brewster's whaleboat (*Setauket By Night*), and Gen. George Washington's command tent (*Yorktown*), since losing all allies or a protected VIP ends the mission
+- Built-in procedural Web Audio soundscape (wind, wingbeats, fire roar, distance-attenuated cannon booms, musket pops, ignition chimes, victory fife arpeggio) with persistent mute toggle
+- High-contrast accessible HUD, numeric health/fire gauges, best score persistence (`localStorage`), Victory/Defeat summary cards, safe-area inset support, Screen Wake Lock, and `prefers-reduced-motion` support
+- Motion-comfort camera modes toggleable in the Pause menu and persisted via `localStorage`: **Comfort** (default — damped follow with lead cap, subtle turn zoom-out, softer shake/speed lines, and smooth border turn-back), **Classic** (locked heading-up), and **North-Up** (zero world rotation; default when `prefers-reduced-motion` is enabled)
+- **Single game** opens a battle selector to launch any of the 11 campaign missions (`0–10`) directly, with a **Levels** button on Single Game summary cards to pick another battle
+- Optional `?level=N` (`0–10`) query parameter jumps directly to that level's splash card (out-of-range values fall back to the title screen)
