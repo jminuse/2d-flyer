@@ -3918,31 +3918,39 @@
       a: 0,
       olda: 0,
       isMobile: false,
-      hp: 6,
-      maxHp: 6,
+      hp: 10,
+      maxHp: 10,
       hitFlash: 0,
       destroyed: false,
       hitRadius: 23,
       skirmishRange: 360,
-      skirmishMinMs: 4100,
-      skirmishSpanMs: 800,
+      skirmishMinMs: 5200,
+      skirmishSpanMs: 1000,
       cannonsOnly: false,
       hitLabel: 'WASHINGTON HIT!',
       lossHeading: "Washington's HQ Lost!",
       lossSubtitle: "General Washington's command tent was overrun at Yorktown."
     };
-    // Friendly Continental honor guard flanking Washington's tent
-    var guardOffsets = [-24, 24];
-    for (var hgi = 0; hgi < guardOffsets.length; hgi++) {
-      var gxGuard = bestWX + 42;
-      var gyGuard = bestWY + guardOffsets[hgi];
-      var honorGuard = this.spawnUnit(ENTITY.INFANTRY, gxGuard, gyGuard, -Math.PI / 2, null, true);
+    // Friendly Continental honor guard perimeter around Washington's tent
+    var washGuards = [
+      { ox: 58, oy: -42, a: -Math.PI / 2, ldx: 0, ldy: 1 },
+      { ox: 58, oy: -14, a: -Math.PI / 2, ldx: 0, ldy: 1 },
+      { ox: 58, oy: 14,  a: -Math.PI / 2, ldx: 0, ldy: 1 },
+      { ox: 58, oy: 42,  a: -Math.PI / 2, ldx: 0, ldy: 1 },
+      { ox: 10, oy: -48, a: 0,            ldx: 1, ldy: 0 },
+      { ox: 10, oy: 48,  a: Math.PI,      ldx: 1, ldy: 0 }
+    ];
+    for (var hgi = 0; hgi < washGuards.length; hgi++) {
+      var wg = washGuards[hgi];
+      var gxGuard = bestWX + wg.ox;
+      var gyGuard = bestWY + wg.oy;
+      var honorGuard = this.spawnUnit(ENTITY.INFANTRY, gxGuard, gyGuard, wg.a, null, true);
       honorGuard.patrolOriginX = gxGuard;
       honorGuard.patrolOriginY = gyGuard;
-      honorGuard.patrolPhase = hgi * 0.7;
+      honorGuard.patrolPhase = hgi * 0.55;
       honorGuard.lineIndex = hgi;
-      honorGuard.squadLineDirX = 0;
-      honorGuard.squadLineDirY = 1;
+      honorGuard.squadLineDirX = wg.ldx;
+      honorGuard.squadLineDirY = wg.ldy;
     }
 
     // 6 British Man-of-War frigates trapped in the York River (7 + 28 + 6 = 41 goals!)
