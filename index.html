@@ -1362,7 +1362,7 @@
       cooldownScale: 1.35
     },
     {
-      title: 'Evacuation of Boston',
+      title: 'Boston Siege',
       date: 'March 4\u201317, 1776',
       mood: 'storm',
       enemyFaction: 'british',
@@ -1384,7 +1384,7 @@
       minWagonSpacing: 260
     },
     {
-      title: 'The Battle of Brooklyn',
+      title: 'Battle of Brooklyn',
       date: 'August 27\u201330, 1776',
       mood: 'dawn',
       enemyFaction: 'british',
@@ -1428,10 +1428,11 @@
       roamingInf: 25,
       allyCount: 10,
       cooldownScale: 0.95,
-      minWagonSpacing: 240
+      minWagonSpacing: 240,
+      enemyDragons: 1
     },
     {
-      title: 'Battle of Princeton',
+      title: 'Princeton',
       date: 'January 3, 1777',
       mood: 'winter',
       enemyFaction: 'british',
@@ -1475,7 +1476,8 @@
       allyCount: 12,
       cooldownScale: 0.92,
       minWagonSpacing: 190,
-      stream: 'creek'
+      stream: 'creek',
+      enemyDragons: 1
     },
     {
       title: 'Setauket By Night',
@@ -1516,7 +1518,8 @@
       roamingInf: 30,
       allyCount: 14,
       cooldownScale: 0.88,
-      minWagonSpacing: 260
+      minWagonSpacing: 260,
+      enemyDragons: 2
     },
     {
       title: 'Yorktown',
@@ -1533,7 +1536,8 @@
       width: 2400,
       height: 2200,
       allyCount: 14,
-      cooldownScale: 0.85
+      cooldownScale: 0.85,
+      enemyDragons: 2
     }
   ];
 
@@ -2931,6 +2935,9 @@
     // Unified key-unit protection VIP (Brooklyn barge, Saratoga HQ tent, Yorktown Washington's HQ)
     this.vipEscort = null;
 
+    // Enemy Royal/British aerial dragons (dedicated list so targets_total stays ground/naval)
+    this.enemyDragons = [];
+
     // Boston Common landmark geometry (Level 0: Boston Mobs)
     this.frogPond = null;
     this.commonClusters = null;
@@ -2971,6 +2978,10 @@
       this.initFromConfig(cfg);
     }
 
+    if (cfg.enemyDragons && cfg.enemyDragons > 0) {
+      this.initEnemyDragons(cfg.enemyDragons);
+    }
+
     if (this.isCoastal) {
       this.buildShoreCache();
     }
@@ -2994,6 +3005,109 @@
     }
     this.waterGrad = null;
     this.shorePoints = null;
+    this.enemyDragons = [];
+  };
+
+  GameMap.prototype.initEnemyDragons = function (count) {
+    this.enemyDragons = [];
+    if (!count || count <= 0) return;
+
+    var spawnX = this.isCoastal ? this.width * 0.42 : this.width * 0.5;
+    var spawnY = this.isCoastal ? this.height * 0.5 : this.height * 0.55;
+    var vip = this.vipEscort;
+    var pad = 220;
+    var minX = pad;
+    var maxX = this.width - pad;
+    var minY = pad;
+    var maxY = this.height - pad;
+
+    // Candidate patrol anchors around the perimeter & far corners (prioritizing far side from VIP)
+    var candidates = [
+      { x: maxX, y: minY },
+      { x: maxX, y: maxY },
+      { x: maxX, y: this.height * 0.5 },
+      { x: this.width * 0.78, y: minY },
+      { x: this.width * 0.78, y: maxY },
+      { x: minX, y: minY },
+      { x: minX, y: maxY },
+      { x: minX, y: this.height * 0.5 },
+      { x: this.width * 0.5, y: minY },
+      { x: this.width * 0.5, y: maxY }
+    ];
+
+    var scored = [];
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      var sdx = c.x - spawnX;
+      var sdy = c.y - spawnY;
+      var spawnDist = Math.sqrt(sdx * sdx + sdy * sdy);
+      var vipDist = vip ? Math.sqrt((c.x - vip.x) * (c.x - vip.x) + (c.y - vip.y) * (c.y - vip.y)) : spawnDist;
+      scored.push({ x: c.x, y: c.y, spawnDist: spawnDist, vipDist: vipDist });
+    }
+
+    // Sort farthest from VIP first (or farthest from player spawn if no VIP)
+    scored.sort(function (a, b) {
+      if (b.vipDist !== a.vipDist) return b.vipDist - a.vipDist;
+      return b.spawnDist - a.spawnDist;
+    });
+
+    var chosen = [];
+    var minVipClear = vip ? 800 : 0;
+    var minSpawnClear = 420;
+    var minPairClear = 480;
+
+    // First pass: strict VIP (>= 800px), spawn (>= 420px), and pair spacing
+    for (var pass = 0; pass < 2 && chosen.length < count; pass++) {
+      var reqVip = (pass === 0) ? minVipClear : 0;
+      var reqPair = (pass === 0) ? minPairClear : 220;
+      for (var ci = 0; ci < scored.length && chosen.length < count; ci++) {
+        var cand = scored[ci];
+        if (cand.spawnDist < minSpawnClear) continue;
+        if (cand.vipDist < reqVip) continue;
+        var tooClose = false;
+        for (var j = 0; j < chosen.length; j++) {
+          var px = cand.x - chosen[j].x;
+          var py = cand.y - chosen[j].y;
+          if (px * px + py * py < reqPair * reqPair) {
+            tooClose = true;
+            break;
+          }
+        }
+        if (!tooClose) chosen.push(cand);
+      }
+    }
+
+    for (var di = 0; di < chosen.length; di++) {
+      var anchor = chosen[di];
+      var patrolAngle = di * Math.PI + Math.random() * 0.6;
+      var startX = Utils.clamp(anchor.x + Math.cos(patrolAngle) * 110, 90, this.width - 90);
+      var startY = Utils.clamp(anchor.y + Math.sin(patrolAngle) * 110, 90, this.height - 90);
+      var startA = Math.atan2(spawnX - startX, -(spawnY - startY));
+      this.enemyDragons.push({
+        x: startX,
+        y: startY,
+        oldx: startX,
+        oldy: startY,
+        a: startA,
+        olda: startA,
+        v: 0.195 + (di % 2) * 0.015,
+        da: 0,
+        maxDa: 0.0019,
+        hp: 4,
+        maxHp: 4,
+        hitFlash: 0,
+        burnCooldown: 0,
+        fireSize: 0,
+        fireTimer: 0,
+        fireCooldown: 1800 + Math.floor(Math.random() * 1000),
+        firePuffTimer: 0,
+        patrolX: anchor.x,
+        patrolY: anchor.y,
+        patrolAngle: patrolAngle,
+        flapCycle: Math.random() * 32,
+        dead: false
+      });
+    }
   };
 
   GameMap.prototype.getFreeProjectile = function () {
@@ -5783,19 +5897,88 @@
       ctx.closePath();
     },
 
-    drawDragon: function (ctx, phase, hurtFlash, bankRatio, isShadow, isNight, isStorm) {
+    drawEnemyDragons: function (ctx, map, alpha, mood, camA, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy) {
+      var dragons = map.enemyDragons;
+      if (!dragons || dragons.length === 0) return;
+
+      var enemyPalette = {
+        body: '#2a1516',
+        membrane: '#8c1f1c',
+        membraneDark: '#4f1210',
+        bone: '#d8b454',
+        ridge: '#f0cc66',
+        horn: '#ebd7aa',
+        eye: '#ffea75',
+        outerRim: mood.isNight ? '#ff9f87' : 'rgba(255, 130, 100, 0.72)'
+      };
+
+      for (var i = 0; i < dragons.length; i++) {
+        var d = dragons[i];
+        if (!d || d.dead) continue;
+
+        var dx = Utils.lerp(d.oldx, d.x, alpha);
+        var dy = Utils.lerp(d.oldy, d.y, alpha);
+        if (!this.inFrustum(dx, dy, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy, 85)) {
+          continue;
+        }
+
+        var dAngle = d.olda + Utils.normalizeAngle(d.a - d.olda) * alpha;
+        var flapPhase = Math.sin((2 * Math.PI * d.flapCycle) / 32);
+        var bankRatio = Utils.clamp(d.da / Math.max(0.0001, d.maxDa), -1, 1);
+        var hurtFlash = d.hitFlash > 0 && (REDUCED_MOTION || Math.floor(d.hitFlash / 45) % 2 === 0);
+
+        // World-space sun-offset drop shadow (consistent fixed sun vector with player dragon)
+        var shadowOffset = 18 + (1 + flapPhase * 0.5) * 6;
+        var sunDx = shadowOffset * 0.75;
+        var sunDy = shadowOffset;
+        var shadowScale = 0.88 - flapPhase * 0.05;
+        ctx.save();
+        ctx.translate(dx + sunDx, dy + sunDy);
+        ctx.rotate(dAngle);
+        ctx.scale(shadowScale, shadowScale);
+        this.drawDragon(ctx, flapPhase, false, bankRatio, true, mood.isNight, mood.storm);
+        ctx.restore();
+
+        // Flame cone + articulated Royal Crimson dragon body
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.rotate(dAngle);
+        if (d.fireSize > 10) {
+          this.drawFlames(ctx, d.fireSize, mood.isNight);
+        }
+        this.drawDragon(ctx, flapPhase, hurtFlash, bankRatio, false, mood.isNight, mood.storm, enemyPalette);
+        ctx.restore();
+
+        // Tiny screen-upright crimson HP bar sliver underneath only when damaged
+        if (d.hp < d.maxHp) {
+          var hpRatio = Utils.clamp(d.hp / d.maxHp, 0, 1);
+          var barW = 28;
+          var barH = 3.5;
+          ctx.save();
+          ctx.translate(dx, dy);
+          ctx.rotate(camA);
+          ctx.fillStyle = 'rgba(20, 10, 10, 0.72)';
+          ctx.fillRect(-barW * 0.5 - 1, 22 - 1, barW + 2, barH + 2);
+          ctx.fillStyle = '#e03131';
+          ctx.fillRect(-barW * 0.5, 22, barW * hpRatio, barH);
+          ctx.restore();
+        }
+      }
+    },
+
+    drawDragon: function (ctx, phase, hurtFlash, bankRatio, isShadow, isNight, isStorm, palette) {
       var p = Utils.clamp(phase || 0, -1, 1);
       var bank = Utils.clamp(bankRatio || 0, -1, 1);
 
-      // Bronze & Slate palette
-      var bodyColor = '#24201c';
-      var membrane = '#6b4522';
-      var membraneDark = '#3f2813';
-      var bone = '#d6ab45';
-      var ridge = '#eed072';
-      var horn = '#e6d4a2';
-      var eye = '#ffe878';
-      var outerRim = isNight ? '#f8de88' : (isStorm ? 'rgba(248, 222, 136, 0.72)' : 'rgba(240, 204, 88, 0.52)');
+      // Bronze & Slate palette (default) or custom livery (e.g. Royal Crimson enemy dragon)
+      var bodyColor = (palette && palette.body) || '#24201c';
+      var membrane = (palette && palette.membrane) || '#6b4522';
+      var membraneDark = (palette && palette.membraneDark) || '#3f2813';
+      var bone = (palette && palette.bone) || '#d6ab45';
+      var ridge = (palette && palette.ridge) || '#eed072';
+      var horn = (palette && palette.horn) || '#e6d4a2';
+      var eye = (palette && palette.eye) || '#ffe878';
+      var outerRim = (palette && palette.outerRim) || (isNight ? '#f8de88' : (isStorm ? 'rgba(248, 222, 136, 0.72)' : 'rgba(240, 204, 88, 0.52)'));
 
       // Proportions (facing up -y, mouth/snout at -9..-11.2, torso centered at +9)
       var bodyW = 2.6;
@@ -8331,6 +8514,11 @@
       }
       Particles.draw(ctx, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy, 'bright');
 
+      // Enemy Royal/British aerial dragons (with drop shadow, flame cone, and hurt flash)
+      if (map.enemyDragons && map.enemyDragons.length > 0) {
+        this.drawEnemyDragons(ctx, map, alpha, mood, camA, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy);
+      }
+
       // Pulsing colonial-gold compass chevron with distance label (attack objective)
       this.drawGoalArrow(ctx, meX, meY, camA, game.nearest_goal, alpha);
 
@@ -10293,6 +10481,11 @@
       }
     }
 
+    // Enemy Royal/British aerial dragons (AI patrol, player intercept, fire duel, defeat bonus)
+    if (map.enemyDragons && map.enemyDragons.length > 0) {
+      this.updateEnemyDragons(dt, map, me, fireActive, cosNegA, sinNegA);
+    }
+
     this.nearest_goal = nearestGoal;
 
     // Mutually exclusive loss / win conditions
@@ -10371,6 +10564,200 @@
         } : null
       }, this);
       Sound.playVictory();
+    }
+  };
+
+  Game.prototype.updateEnemyDragons = function (dt, map, me, fireActive, cosNegA, sinNegA) {
+    var dragons = map.enemyDragons;
+    if (!dragons || dragons.length === 0) return;
+
+    var vip = (map.vipEscort && !map.vipEscort.destroyed) ? map.vipEscort : null;
+    var torsoRadius = 11;
+    var coneTip = 9 + me.fire_size * 0.8;
+
+    for (var i = 0; i < dragons.length; i++) {
+      var d = dragons[i];
+      if (!d || d.dead) continue;
+
+      d.oldx = d.x;
+      d.oldy = d.y;
+      d.olda = d.a;
+
+      if (d.hitFlash > 0) d.hitFlash = Math.max(0, d.hitFlash - dt);
+      if (d.burnCooldown > 0) d.burnCooldown = Math.max(0, d.burnCooldown - dt);
+      if (d.fireCooldown > 0) d.fireCooldown = Math.max(0, d.fireCooldown - dt);
+
+      var toPx = me.x - d.x;
+      var toPy = me.y - d.y;
+      var playerDist = Math.sqrt(toPx * toPx + toPy * toPy);
+      var angleToPlayer = Math.atan2(toPx, -toPy);
+      var angleToPlayerDiff = Utils.normalizeAngle(angleToPlayer - d.a);
+
+      // Default target: gently circle far patrol anchor
+      var targetX = d.patrolX;
+      var targetY = d.patrolY;
+      var vipRepel = false;
+
+      if (vip) {
+        var toVx = d.x - vip.x;
+        var toVy = d.y - vip.y;
+        var vipDistSq = toVx * toVx + toVy * toVy;
+        if (vipDistSq < 320 * 320) {
+          // Steer away from protected HQ/VIP so enemy dragons fight the player
+          var vipDist = Math.max(1, Math.sqrt(vipDistSq));
+          targetX = d.x + (toVx / vipDist) * 260;
+          targetY = d.y + (toVy / vipDist) * 260;
+          vipRepel = true;
+        }
+      }
+
+      if (!vipRepel) {
+        if (playerDist <= 580) {
+          targetX = me.x;
+          targetY = me.y;
+        } else {
+          d.patrolAngle = Utils.normalizeAngle(d.patrolAngle + dt * 0.00075);
+          targetX = d.patrolX + Math.cos(d.patrolAngle) * 135;
+          targetY = d.patrolY + Math.sin(d.patrolAngle) * 135;
+        }
+      }
+
+      var desiredA = Math.atan2(targetX - d.x, -(targetY - d.y));
+      var diffA = Utils.normalizeAngle(desiredA - d.a);
+      var targetDa = Utils.clamp(diffA * 0.0028, -d.maxDa, d.maxDa);
+      var steerBlend = Utils.clamp(0.0055 * dt, 0, 1);
+      d.da += (targetDa - d.da) * steerBlend;
+
+      // Soft map-edge turn-back so dragons never fly out of bounds
+      var margin = 100;
+      var turnPush = 0;
+      if (d.x < margin) turnPush = 1 - Math.max(0, d.x) / margin;
+      else if (d.x > map.width - margin) turnPush = 1 - Math.max(0, map.width - d.x) / margin;
+      if (d.y < margin) turnPush = Math.max(turnPush, 1 - Math.max(0, d.y) / margin);
+      else if (d.y > map.height - margin) turnPush = Math.max(turnPush, 1 - Math.max(0, map.height - d.y) / margin);
+      if (turnPush > 0) {
+        var edgeA = Math.atan2(map.width * 0.5 - d.x, -(map.height * 0.5 - d.y));
+        var edgeDiff = Utils.normalizeAngle(edgeA - d.a);
+        var edgeDa = Utils.clamp(edgeDiff * 0.0032, -d.maxDa, d.maxDa);
+        d.da += (edgeDa - d.da) * Utils.clamp(turnPush * 0.009 * dt, 0, 1);
+      }
+
+      d.da = Utils.clamp(d.da, -d.maxDa, d.maxDa);
+      d.a = Utils.normalizeAngle(d.a + d.da * dt);
+
+      var fx = Math.sin(d.a);
+      var fy = -Math.cos(d.a);
+      var rx = Math.cos(d.a);
+      var ry = Math.sin(d.a);
+      d.x = Utils.clamp(d.x + fx * d.v * dt, 20, map.width - 20);
+      d.y = Utils.clamp(d.y + fy * d.v * dt, 20, map.height - 20);
+
+      // Advance wingbeat cycle
+      d.flapCycle += dt * 0.045;
+      if (d.flapCycle >= 32) d.flapCycle -= 32;
+
+      // Telegraphed fire breath vs. player
+      if (d.fireTimer > 0) {
+        d.fireTimer = Math.max(0, d.fireTimer - dt);
+        d.fireSize = Math.min(82, d.fireSize + 0.34 * dt);
+
+        d.firePuffTimer -= dt;
+        if (d.firePuffTimer <= 0) {
+          d.firePuffTimer = 26;
+          var jawX = d.x + fx * 10;
+          var jawY = d.y + fy * 10;
+          var coneSpeed = 0.20 + (d.fireSize / 82) * 0.12;
+          var spread = (Math.random() - 0.5) * 0.24;
+          Particles.spawnFire(
+            jawX + rx * (Math.random() - 0.5) * 4,
+            jawY + ry * (Math.random() - 0.5) * 4,
+            fx * coneSpeed + rx * spread * 0.28,
+            fy * coneSpeed + ry * spread * 0.28,
+            5.5 + (d.fireSize / 82) * 6.5,
+            240 + Math.random() * 110
+          );
+          if (Math.random() < 0.35) {
+            Particles.spawnSmoke(jawX, jawY, fx * 0.08, fy * 0.08, 4.5, 320, false);
+          }
+        }
+
+        // Enemy flame cone vs. player torso (respects player i-frames)
+        if (d.fireSize > 10 && me.invuln_timer <= 0) {
+          var pRight = rx * toPx + ry * toPy;
+          var pForward = fx * toPx + fy * toPy;
+          var eConeTip = 9 + d.fireSize * 0.8;
+          if (
+            pForward > 8 - torsoRadius &&
+            pForward < eConeTip + torsoRadius &&
+            Math.abs(pRight) < (Math.max(0, pForward - 9) * 0.52) + torsoRadius
+          ) {
+            me.health = Math.max(0, me.health - 10);
+            me.invuln_timer = 550;
+            this.shakeTimer = Math.max(this.shakeTimer, 220);
+            this.shakeIntensity = Math.max(this.shakeIntensity, 6.2);
+            this.hitFlashAlpha = Math.max(this.hitFlashAlpha, 0.28);
+            Sound.playHit(true);
+            Particles.spawnSpark(me.x, me.y, '#ff8787', 10);
+          }
+        }
+      } else {
+        d.fireSize = Math.max(0, d.fireSize - 0.30 * dt);
+        if (playerDist <= 260 && Math.abs(angleToPlayerDiff) < 0.42 && d.fireCooldown <= 0) {
+          d.fireTimer = 550 + Math.random() * 150;
+          d.fireCooldown = 1800 + Math.random() * 1000;
+          d.firePuffTimer = 0;
+          Particles.spawnSmoke(d.x + fx * 12, d.y + fy * 12, fx * 0.12, fy * 0.12, 6, 360, false);
+          Sound.playCannon(playerDist);
+        }
+      }
+
+      // Player fire cone vs. enemy dragon torso (radius ~22px)
+      if (fireActive && d.burnCooldown <= 0) {
+        var rdx = d.x - me.x;
+        var rdy = d.y - me.y;
+        var right = cosNegA * rdx - sinNegA * rdy;
+        var forward = -sinNegA * rdx - cosNegA * rdy;
+        var dragonHitR = 22;
+        if (
+          forward > 8 - dragonHitR &&
+          forward < coneTip + dragonHitR &&
+          Math.abs(right) < (Math.max(0, forward - 9) * 0.56) + dragonHitR
+        ) {
+          d.hp -= 1;
+          d.burnCooldown = 260;
+          d.hitFlash = 160;
+          Particles.spawnSpark(d.x, d.y, '#ffd43b', 8);
+          Particles.spawnSmoke(d.x, d.y, 0.01, -0.02, 5.5, 420, false);
+          Sound.playHit(false);
+
+          if (d.hp <= 0) {
+            d.dead = true;
+            d.fireSize = 0;
+            d.fireTimer = 0;
+            Particles.spawnExplosion(d.x, d.y, 20);
+            for (var ei = 0; ei < 8; ei++) {
+              Particles.spawnEmber(d.x + (Math.random() - 0.5) * 28, d.y + (Math.random() - 0.5) * 28);
+            }
+            for (var si = 0; si < 5; si++) {
+              Particles.spawnSmoke(
+                d.x + (Math.random() - 0.5) * 24,
+                d.y + (Math.random() - 0.5) * 24,
+                (Math.random() - 0.5) * 0.05,
+                -0.02 - Math.random() * 0.03,
+                8 + Math.random() * 5,
+                680,
+                false
+              );
+            }
+            this.hitstopTimer = Math.max(this.hitstopTimer, 45);
+            this.shakeTimer = Math.max(this.shakeTimer, 240);
+            this.shakeIntensity = Math.max(this.shakeIntensity, 6.2);
+            Sound.playBurn(ENTITY.SHIP, 2);
+            this.addScore(800);
+            Particles.spawnText(d.x, d.y - 16, '+800 DRAGON!', '#ffe066', 1.25);
+          }
+        }
+      }
     }
   };
 
