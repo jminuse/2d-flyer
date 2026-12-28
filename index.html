@@ -1358,7 +1358,7 @@
       standaloneCannons: 8,
       guardingInfTotal: 6,
       roamingInf: 8,
-      allyCount: 6,
+      allyCount: 0,
       cooldownScale: 1.35
     },
     {
@@ -1367,7 +1367,7 @@
       mood: 'storm',
       enemyFaction: 'british',
       epigraph: '\u201CFreedom, or Slavery must be the result of our conduct.\u201D<span class="epigraph-attr">&mdash;George Washington, 1776</span>',
-      blurb: 'Arms can win a field yet never command the allegiance of a free people. Our guns crown Dorchester Heights while a gale stalls Howe\u2014burn the British Army\'s siege batteries and supply trains!<br>&mdash;Gen. George Washington, Continental Army',
+      blurb: 'Word reached my quarters that you have left Howe\'s camp. You watched the Crown scatter crowds, burn stores, and win field after field\u2014yet never win the hearts or willing allegiance of this people. Our guns crown Dorchester Heights tonight while a gale stalls Howe\'s counterattack. Fly with us now, and burn the British Army\'s siege batteries and supply trains around Boston!<br>&mdash;Gen. George Washington, Continental Army',
       mapType: 'hill',
       objective: 'wagons_cannons',
       banner: 'Objective: burn 6 wagons & 12 cannons',
@@ -2710,12 +2710,12 @@
 
     this.dx = 0.0;
     this.dy = 0.0;
-    this.max_v = 0.42;
-    this.min_v = this.max_v * 0.28;
-    this.v = this.max_v * 0.5;
+    this.max_v = 0.29;
+    this.min_v = this.max_v * 0.34;
+    this.v = this.max_v * 0.58;
     this.dv = 0.0;
-    this.max_dv = 0.0012;
-    this.ddv = 0.00001;            // per-ms linear accel
+    this.max_dv = 0.00085;
+    this.ddv = 0.000008;           // per-ms linear accel
 
     // Fire cone & heat/recharge state
     this.fire_size = 0.0;
