@@ -7780,19 +7780,23 @@
       ctx.restore();
     },
 
-    drawGoalArrow: function (ctx, meX, meY, meA, nearestGoal, alpha) {
+    drawGoalArrow: function (ctx, meX, meY, meA, nearestGoal, alpha, opts) {
       if (!nearestGoal) return;
-      var gx = Utils.lerp(nearestGoal.oldx, nearestGoal.x, alpha);
-      var gy = Utils.lerp(nearestGoal.oldy, nearestGoal.y, alpha);
+      var gx = Utils.lerp(nearestGoal.oldx !== undefined ? nearestGoal.oldx : nearestGoal.x, nearestGoal.x, alpha);
+      var gy = Utils.lerp(nearestGoal.oldy !== undefined ? nearestGoal.oldy : nearestGoal.y, nearestGoal.y, alpha);
       var xx = gx - meX;
       var yy = gy - meY;
       var L = Math.sqrt(xx * xx + yy * yy);
-      if (L <= 96) return;
+      var minDist = (opts && opts.minDist) ? opts.minDist : 96;
+      if (L <= minDist) return;
 
       var nx = xx / L;
       var ny = yy / L;
-      var pulse = REDUCED_MOTION ? 0 : Math.sin(this.animTime * 0.005) * 2.5;
-      var distFromDragon = 76 + pulse;
+      var isAlert = Boolean(opts && opts.alert);
+      var pulseAmp = REDUCED_MOTION ? 0 : (isAlert ? 4.5 : 2.5);
+      var pulseSpeed = isAlert ? 0.013 : 0.005;
+      var pulse = Math.sin(this.animTime * pulseSpeed) * pulseAmp;
+      var distFromDragon = ((opts && opts.radius) ? opts.radius : 76) + pulse;
       var tipX = meX + (distFromDragon + 16) * nx;
       var tipY = meY + (distFromDragon + 16) * ny;
       var baseX = meX + distFromDragon * nx;
@@ -7804,23 +7808,28 @@
       var rightX = baseX + 6.5 * ny;
       var rightY = baseY - 6.5 * nx;
 
+      var leftColor = (opts && opts.leftColor) ? opts.leftColor : '#e6c15c';
+      var rightColor = (opts && opts.rightColor) ? opts.rightColor : '#3c4856';
+      var textColor = (opts && opts.textColor) ? opts.textColor : '#f7e3a1';
+      var prefix = (opts && opts.prefix) ? opts.prefix : '';
+
       ctx.save();
-      // Left facet (warm sunlit brass)
+      // Left facet
       ctx.beginPath();
       ctx.moveTo(tipX, tipY);
       ctx.lineTo(leftX, leftY);
       ctx.lineTo(tailX, tailY);
       ctx.closePath();
-      ctx.fillStyle = '#e6c15c';
+      ctx.fillStyle = leftColor;
       ctx.fill();
 
-      // Right facet (cool slate shadow)
+      // Right facet
       ctx.beginPath();
       ctx.moveTo(tipX, tipY);
       ctx.lineTo(rightX, rightY);
       ctx.lineTo(tailX, tailY);
       ctx.closePath();
-      ctx.fillStyle = '#3c4856';
+      ctx.fillStyle = rightColor;
       ctx.fill();
 
       // Crisp dark ink outline
@@ -7830,8 +7839,8 @@
       ctx.lineTo(tailX, tailY);
       ctx.lineTo(rightX, rightY);
       ctx.closePath();
-      ctx.strokeStyle = 'rgba(20, 18, 14, 0.85)';
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = isAlert ? 'rgba(255, 210, 120, 0.95)' : 'rgba(20, 18, 14, 0.85)';
+      ctx.lineWidth = isAlert ? 1.8 : 1.25;
       ctx.stroke();
 
       // Serif distance label kept upright
@@ -7842,11 +7851,11 @@
       ctx.font = 'bold 11px Georgia, "Times New Roman", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      var distLabel = Math.round(L / 10) * 10 + 'm';
+      var distLabel = prefix + (Math.round(L / 10) * 10) + 'm';
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(18, 16, 12, 0.82)';
       ctx.strokeText(distLabel, 0, 0);
-      ctx.fillStyle = '#f7e3a1';
+      ctx.fillStyle = textColor;
       ctx.fillText(distLabel, 0, 0);
       ctx.restore();
     },
@@ -8322,8 +8331,28 @@
       }
       Particles.draw(ctx, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy, 'bright');
 
-      // Pulsing colonial-gold compass chevron with distance label
+      // Pulsing colonial-gold compass chevron with distance label (attack objective)
       this.drawGoalArrow(ctx, meX, meY, camA, game.nearest_goal, alpha);
+
+      // Emerald compass chevron pointing to key defense objective (VIP / Brewster)
+      var defendTarget = null;
+      if (map.vipEscort && !map.vipEscort.destroyed) {
+        defendTarget = map.vipEscort;
+      } else if (map.brewsterBoat && !map.brewsterBoat.sunk) {
+        defendTarget = map.brewsterBoat;
+      }
+      if (defendTarget) {
+        var underAttack = (defendTarget.hitFlash || 0) > 0;
+        this.drawGoalArrow(ctx, meX, meY, camA, defendTarget, alpha, {
+          leftColor: underAttack ? '#ff8787' : '#6ee093',
+          rightColor: underAttack ? '#8f2424' : '#234d36',
+          textColor: underAttack ? '#ffe3e3' : '#c9f7d6',
+          radius: 78,
+          minDist: 108,
+          prefix: underAttack ? '! ' : '',
+          alert: underAttack
+        });
+      }
 
       // Upright floating text callouts (+100, x2, GRAZE!, OVERHEAT!)
       Particles.drawTexts(ctx, camA, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy);
