@@ -148,7 +148,13 @@
   }
 
   #heat-fill.overheated {
-    background: linear-gradient(90deg, #5c2a2a, #c2255c);
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.22) 0px,
+      rgba(255, 255, 255, 0.22) 4px,
+      transparent 4px,
+      transparent 9px
+    ), linear-gradient(90deg, #5c2a2a, #c2255c);
   }
 
   #alt-fill {
@@ -388,7 +394,9 @@
     color: #1f1a14;
     border: 2px solid #4a3b28;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 0 0 4px rgba(140, 112, 70, 0.18);
-    pointer-events: none;
+    pointer-events: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
 
   #display.summary {
@@ -549,6 +557,35 @@
     white-space: nowrap;
   }
 
+  .summary-medals {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 12px 0;
+  }
+
+  .summary-medal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    border: 1px solid rgba(226, 198, 128, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+    color: #9f9682;
+  }
+
+  .summary-medal.earned {
+    border-color: rgba(245, 200, 76, 0.8);
+    background: rgba(245, 200, 76, 0.18);
+    color: #ffe8a3;
+  }
+
   .summary-actions {
     display: flex;
     flex-wrap: wrap;
@@ -584,6 +621,21 @@
 
   .summary-btn.primary:hover {
     background: #dfad3f;
+  }
+
+  .summary-epilogue {
+    margin: 0 auto 14px;
+    padding: 10px 14px;
+    max-width: 440px;
+    background: rgba(244, 234, 206, 0.94);
+    border: 1px solid rgba(154, 122, 62, 0.65);
+    border-radius: 6px;
+    color: #2b2113;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 13px;
+    line-height: 1.48;
+    text-align: left;
+    box-shadow: inset 0 1px 0 rgba(255, 252, 240, 0.7);
   }
 
   #splash-start-hint {
@@ -700,6 +752,41 @@
   .overlay-btn:hover {
     background: #33482a;
     border-color: #f5c84c;
+  }
+
+  .overlay-btn.confirming {
+    background: #7a2620;
+    border-color: #ff9c8a;
+    color: #fff5f2;
+  }
+
+  .bookmark.confirming {
+    background-color: #8c2d23;
+    border-top-color: rgba(255, 190, 175, 0.75);
+  }
+
+  .pause-subdesc {
+    margin: -6px 0 2px 0;
+    max-width: 280px;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.3;
+    color: #dfd5bc;
+  }
+
+  .pause-controls-strip {
+    margin: 4px 0 2px 0;
+    max-width: min(92vw, 440px);
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgba(20, 24, 18, 0.72);
+    border: 1px solid rgba(226, 198, 128, 0.28);
+    color: #e6dec8;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    line-height: 1.45;
+    text-align: center;
   }
 
   /* Level Selector overlay (Single Game) */
@@ -862,6 +949,81 @@
   .level-card-date {
     font-size: 11.5px;
     color: #6b583e;
+  }
+
+  .level-card.cleared {
+    border-color: rgba(58, 107, 46, 0.55);
+    background: rgba(247, 246, 232, 0.92);
+  }
+
+  .level-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: #5a4a33;
+  }
+
+  .level-card-faction {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 5px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+
+  .level-card-faction.crown {
+    background: rgba(154, 42, 34, 0.14);
+    color: #7c1f19;
+    border-color: rgba(154, 42, 34, 0.3);
+  }
+
+  .level-card-faction.continental {
+    background: rgba(39, 76, 119, 0.14);
+    color: #1e3f66;
+    border-color: rgba(39, 76, 119, 0.3);
+  }
+
+  .level-card-cleared {
+    font-weight: 700;
+    color: #2f5e24;
+  }
+
+  .level-card-best {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: #4a3b28;
+  }
+
+  .level-card-medals {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .level-medal-pip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    font-size: 10px;
+    line-height: 1;
+    color: rgba(92, 70, 40, 0.32);
+    background: rgba(92, 70, 40, 0.08);
+    border: 1px solid rgba(92, 70, 40, 0.18);
+  }
+
+  .level-medal-pip.earned {
+    color: #6b4700;
+    background: #f8d96f;
+    border-color: #b88412;
   }
 
   .level-select-footer {
@@ -1122,8 +1284,10 @@
   <div id="display" role="status" aria-live="polite"></div>
 
   <div id="menu-buttons">
+    <button type="button" class="bookmark" id="continue-campaign-button" hidden>Continue</button>
     <button type="button" class="bookmark" id="campaign-button">Campaign</button>
     <button type="button" class="bookmark" id="single-game-button">Single game</button>
+    <button type="button" class="bookmark secondary" id="menu-difficulty-button">Difficulty: Continental</button>
     <button type="button" class="bookmark secondary" id="menu-tilt-button" hidden>Enable Tilt</button>
   </div>
 
@@ -1131,10 +1295,14 @@
     <h2 id="pause-heading">Paused</h2>
     <button type="button" id="resume-btn" class="overlay-btn">Resume (P / Esc)</button>
     <button type="button" id="pause-restart-btn" class="overlay-btn">Restart (R)</button>
+    <button type="button" id="pause-levels-btn" class="overlay-btn">Levels</button>
+    <button type="button" id="pause-difficulty-btn" class="overlay-btn">Difficulty: Continental</button>
     <button type="button" id="pause-camera-btn" class="overlay-btn">Camera: Comfort</button>
+    <p id="pause-camera-desc" class="pause-subdesc">Horizon banks gently with your turns.</p>
     <button type="button" id="pause-recalibrate-btn" class="overlay-btn" hidden>Recalibrate Tilt</button>
     <button type="button" id="pause-disable-tilt-btn" class="overlay-btn" hidden>Disable Tilt</button>
     <button type="button" id="pause-menu-btn" class="overlay-btn">Main Menu</button>
+    <div id="pause-controls-hint" class="pause-controls-strip">Arrows / WASD: Steer &amp; Dive/Climb &bull; Space: Fire / Roar &bull; Double-tap A/D or Sharp Bank: Wing Gust &bull; P / Esc: Pause &bull; R: Restart &bull; M: Mute</div>
   </div>
 
   <div id="level-select-overlay" role="dialog" aria-modal="true" aria-labelledby="level-select-heading">
@@ -1191,13 +1359,17 @@
   var LOGIC_STEP = 1000 / 60;          // 60 Hz fixed simulation timestep (ms)
   var MAX_FRAME_DT = 50;               // clamp frame delta to avoid spiral of death (ms)
   var PROJECTILE_POOL_SIZE = 220;      // expanded pool for dense Yorktown volleys & broadsides
-  var LOOK_DISTANCE = 540;             // active AI / projectile culling radius
+  var LOOK_DISTANCE = 540;             // default visual culling radius (Renderer overrides per viewport)
+  var ACTIVE_LOOK_DIST = 780;          // viewport-independent AI / skirmish / projectile culling radius
   var CANNON_RANGE = 280;              // land cannon firing range (unchanged)
+  var HQ_CANNON_SAFETY_MARGIN = 40;    // extra clearance beyond max(CANNON_RANGE, vipEscort.skirmishRange)
   var SHIP_BROADSIDE_RANGE = 420;      // frigate broadside range (unchanged)
   var SMALL_ARMS_RANGE = 185;          // enemy musket/pistol range vs player (~34% shorter)
   var ALLY_SMALL_ARMS_RANGE = 200;     // allied infantry musket range vs enemies
   var SKIRMISH_SMALL_ARMS_RANGE = 190; // enemy infantry/cavalry skirmish range vs allies/VIP
-  var BULLET_MAX_DIST = 250;           // musket balls expire after 250px travel (cannonballs unaffected)
+  var BULLET_MAX_DIST = 250;           // musket balls expire after 250px travel
+  var CANNONBALL_MAX_DIST = 420;       // land cannonballs expire after 420px travel
+  var SHIP_CANNONBALL_MAX_DIST = 520;  // ship broadside cannonballs expire after 520px travel
   var BEST_SCORE_KEY = 'republics_dragon_best_score_v1';
   var MUTE_KEY = 'republics_dragon_muted_v1';
   var CAMERA_MODES = ['comfort', 'classic', 'north-up'];
@@ -1206,6 +1378,20 @@
     'comfort': 'Comfort',
     'classic': 'Classic',
     'north-up': 'North-Up'
+  };
+  var CAMERA_DESCRIPTIONS = {
+    'comfort': 'Horizon banks gently with your turns.',
+    'classic': 'Camera rotates tightly behind the dragon.',
+    'north-up': 'Fixed map orientation; north is always up.'
+  };
+  var LEVEL_RECORDS_KEY = 'republics_dragon_level_records_v1';
+  var CHECKPOINT_KEY = 'republics_dragon_checkpoint_v1';
+  var DIFFICULTY_KEY = 'republics_dragon_difficulty_v1';
+  var DIFFICULTY_ORDER = ['recruit', 'continental', 'ironman'];
+  var DIFFICULTY_PRESETS = {
+    'recruit': { label: 'Recruit', dmgMult: 0.75, drainMult: 0.85, scoreMult: 1.0, maxFF: 5 },
+    'continental': { label: 'Continental', dmgMult: 1.0, drainMult: 1.0, scoreMult: 1.0, maxFF: 3 },
+    'ironman': { label: 'Ironman', dmgMult: 1.0, drainMult: 1.15, scoreMult: 1.25, maxFF: 3 }
   };
   var REDUCED_MOTION = false;
   (function () {
@@ -1698,6 +1884,103 @@
       } catch (_err) {
         // Ignore storage quota/privacy errors
       }
+    },
+
+    loadLevelRecords: function () {
+      try {
+        var raw = window.localStorage.getItem(LEVEL_RECORDS_KEY);
+        if (!raw) return {};
+        var parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (_err) {
+        return {};
+      }
+    },
+
+    saveLevelRecord: function (levelIdx, missionScore, medals) {
+      if (typeof levelIdx !== 'number' || levelIdx < 0 || levelIdx >= LEVELS.length) return;
+      try {
+        var records = this.loadLevelRecords();
+        var key = String(Math.floor(levelIdx));
+        var prev = records[key] || {};
+        var prevBest = (typeof prev.bestScore === 'number' && isFinite(prev.bestScore) && prev.bestScore > 0) ? prev.bestScore : 0;
+        var prevMedals = (prev.medals && typeof prev.medals === 'object') ? prev.medals : {};
+        var m = medals || {};
+        var scoreVal = (typeof missionScore === 'number' && isFinite(missionScore)) ? Math.max(0, Math.floor(missionScore)) : 0;
+        records[key] = {
+          cleared: true,
+          bestScore: Math.max(prevBest, scoreVal),
+          medals: {
+            valor: Boolean(prevMedals.valor || m.valor),
+            precision: Boolean(prevMedals.precision || m.precision),
+            guardian: Boolean(prevMedals.guardian || m.guardian)
+          }
+        };
+        window.localStorage.setItem(LEVEL_RECORDS_KEY, JSON.stringify(records));
+      } catch (_err) {
+        // Ignore storage quota/privacy errors
+      }
+    },
+
+    loadCheckpoint: function () {
+      try {
+        var raw = window.localStorage.getItem(CHECKPOINT_KEY);
+        if (!raw) return null;
+        var cp = JSON.parse(raw);
+        if (!cp || typeof cp !== 'object') return null;
+        if (typeof cp.level !== 'number' || !isFinite(cp.level)) return null;
+        var lvl = Math.floor(cp.level);
+        if (lvl < 1 || lvl >= LEVELS.length) return null;
+        var sc = (typeof cp.score === 'number' && isFinite(cp.score) && cp.score >= 0) ? Math.floor(cp.score) : 0;
+        var ds = (typeof cp.dragonsSlain === 'number' && isFinite(cp.dragonsSlain) && cp.dragonsSlain >= 0) ? Math.floor(cp.dragonsSlain) : 0;
+        return {
+          level: lvl,
+          score: sc,
+          isNewBest: Boolean(cp.isNewBest),
+          sparedKnox: Boolean(cp.sparedKnox),
+          dragonsSlain: ds
+        };
+      } catch (_err) {
+        return null;
+      }
+    },
+
+    saveCheckpoint: function (cp) {
+      if (!cp || typeof cp.level !== 'number' || cp.level < 1 || cp.level >= LEVELS.length) return;
+      try {
+        window.localStorage.setItem(CHECKPOINT_KEY, JSON.stringify({
+          level: Math.floor(cp.level),
+          score: Math.max(0, Math.floor(cp.score || 0)),
+          isNewBest: Boolean(cp.isNewBest),
+          sparedKnox: Boolean(cp.sparedKnox),
+          dragonsSlain: Math.max(0, Math.floor(cp.dragonsSlain || 0))
+        }));
+      } catch (_err) {
+        // Ignore storage quota/privacy errors
+      }
+    },
+
+    clearCheckpoint: function () {
+      try {
+        window.localStorage.removeItem(CHECKPOINT_KEY);
+      } catch (_err) {
+        // Ignore storage quota/privacy errors
+      }
+    },
+
+    loadDifficulty: function () {
+      try {
+        var raw = window.localStorage.getItem(DIFFICULTY_KEY);
+        if (raw && DIFFICULTY_PRESETS[raw]) return raw;
+      } catch (_err) {}
+      return 'continental';
+    },
+
+    saveDifficulty: function (diff) {
+      if (!DIFFICULTY_PRESETS[diff]) return;
+      try {
+        window.localStorage.setItem(DIFFICULTY_KEY, diff);
+      } catch (_err) {}
     }
   };
 
@@ -2165,6 +2448,38 @@
       } catch (_err) {}
     },
 
+    playOverheat: function () {
+      if (!this._ready(true, 'overheat', 120)) return;
+      try {
+        var now = this.ctx.currentTime;
+        // Brief steam-hiss vent + descending dull thud
+        this._noise(now, 'bandpass', 1800, 520, 0.24, 1.6, 0.085, 0.008, 0.26, 0.45);
+        this._filteredTone(now, 'triangle', 220, 118, 0.2, 'lowpass', 620, 0.9, 0.06, 0.006, 0.22);
+      } catch (_err) {}
+    },
+
+    playFireReady: function () {
+      if (!this._ready(true, 'fireReady', 120)) return;
+      try {
+        var now = this.ctx.currentTime;
+        // Subtle warm re-ignition chime / ember puff
+        this._noise(now, 'bandpass', 640, 1180, 0.14, 1.4, 0.036, 0.01, 0.16, 0.4, this.lowNoiseBuffer);
+        this._filteredTone(now + 0.01, 'triangle', 440, 587.33, 0.12, 'lowpass', 1600, 0.7, 0.048, 0.01, 0.16);
+      } catch (_err) {}
+    },
+
+    playDragonSlay: function () {
+      if (!this._ready(true, 'dragonSlay', 150)) return;
+      try {
+        var now = this.ctx.currentTime;
+        // Deep resonant roar fade + crackling timber/ember burst + bright horn resolve
+        this._noise(now, 'bandpass', 420, 95, 0.65, 1.2, 0.19, 0.012, 0.68, 0.42, this.lowNoiseBuffer);
+        this._filteredTone(now, 'sawtooth', 164.81, 68.0, 0.58, 'lowpass', 420, 1.6, 0.12, 0.015, 0.62);
+        this._filteredTone(now + 0.08, 'triangle', 293.66, 293.66, 0.45, 'lowpass', 1400, 0.8, 0.085, 0.04, 0.5);
+        this._filteredTone(now + 0.14, 'triangle', 440.0, 440.0, 0.42, 'lowpass', 1600, 0.8, 0.075, 0.04, 0.48);
+      } catch (_err) {}
+    },
+
     playVictory: function () {
       if (!this._ready(true)) return;
       try {
@@ -2178,6 +2493,11 @@
           var d = durs[i];
           this._filteredTone(t, 'triangle', notes[i], null, 0, 'lowpass', 2400, 0.7, 0.11, 0.018, d);
           this._noise(t, 'bandpass', notes[i], null, 0, 5.0, 0.042, 0.018, d, 0.5);
+        }
+        // Subtle D-major brass triad undertone (D3, F#3, A3) swelling into the final chord
+        var brassChord = [146.83, 185.0, 220.0];
+        for (var bi = 0; bi < brassChord.length; bi++) {
+          this._filteredTone(now + 0.46, 'sawtooth', brassChord[bi], null, 0, 'lowpass', 540, 0.9, 0.032, 0.08, 0.72);
         }
         // 5 crisp field snare roll taps + final accent strike
         var taps = [0.0, 0.065, 0.13, 0.195, 0.26, 0.48];
@@ -2844,7 +3164,8 @@
     this.fire_speed = 0.28;        // grow speed (units/ms)
     this.fire_shrink_speed = 0.45; // shrink speed (units/ms)
     this.fire_energy = 1.0;        // 1 = full charge, 0 = empty
-    this.fire_drain_rate = 1 / 1400;   // full breath ~1.4s
+    this.base_fire_drain_rate = 1 / 1400; // full breath ~1.4s
+    this.fire_drain_rate = this.base_fire_drain_rate;
     this.fire_recharge_rate = 1 / 1800; // recharge ~1.8s
     this.fire_overheated = false;
     this.sulfurTimer = 0.0;        // ms remaining for +50% flame capacity
@@ -2895,6 +3216,7 @@
       if (this.fire_energy >= 0.4) {
         this.fire_energy = Math.min(this.fire_energy, 1.0);
         this.fire_overheated = false;
+        Sound.playFireReady();
       }
     }
 
@@ -2904,6 +3226,7 @@
       if (this.fire_energy <= 0) {
         this.fire_energy = 0;
         this.fire_overheated = true;
+        Sound.playOverheat();
         Particles.spawnText(this.x, this.y - 26, 'OVERHEAT!', '#ff8787', 1.05);
       }
     } else {
@@ -3110,6 +3433,7 @@
     this.cavSpeedScale = typeof cfg.cavSpeedScale === 'number' ? cfg.cavSpeedScale : 1.0;
 
     this.levelIndex = useSelectedLevel ? game.level : -1;
+    this.sparedKnoxBonus = Boolean(game && game.mode === MODE.CAMPAIGN && game.level === 3 && game.sparedKnox);
     this.shoreStyle = cfg.shoreStyle || (cfg.mapType === 'setauket' ? 'setauket' : (cfg.mapType === 'yorktown' ? 'yorktown' : null));
     this.isCoastal = Boolean(cfg.isCoastal || this.shoreStyle);
     this.wagon_count = 0;
@@ -3273,12 +3597,25 @@
     return bestSq;
   };
 
+  // INVARIANT: HQ/VIP enemy clearance MUST derive from Math.max(CANNON_RANGE, vip.skirmishRange) + HQ_CANNON_SAFETY_MARGIN,
+  // never a hardcoded 290px (CANNON_RANGE + 10), because skirmishRange exceeds CANNON_RANGE
+  // (L4 Brooklyn barge: 380px, L7 Saratoga hq_tent: 340px, L10 Yorktown washington_hq: 360px).
   GameMap.prototype.clearEnemiesAroundVip = function (minDist) {
     var vip = this.vipEscort;
     if (!vip) return;
-    var safeDist = (typeof minDist === 'number') ? minDist : CANNON_RANGE;
+    var requiredDist = Math.max(CANNON_RANGE, vip.skirmishRange || 0) + HQ_CANNON_SAFETY_MARGIN;
+    var safeDist = (typeof minDist === 'number') ? Math.max(minDist, requiredDist) : requiredDist;
     var safeDistSq = safeDist * safeDist;
     var isCoastal = Boolean(this.isCoastal);
+    var mapRef = this;
+    var clampSpot = function (ux, uy, oType) {
+      var cy = Utils.clamp(uy, 60, mapRef.height - 60);
+      var maxX = (isCoastal && oType !== ENTITY.SHIP) ? Math.max(60, mapRef.shoreX(cy) - 70) : (mapRef.width - 60);
+      var cx = Utils.clamp(ux, 60, maxX);
+      var cdx = cx - vip.x;
+      var cdy = cy - vip.y;
+      return { x: cx, y: cy, dSq: cdx * cdx + cdy * cdy };
+    };
     for (var i = 0; i < this.objects.length; i++) {
       var o = this.objects[i];
       if (!o || !o.active || o.burned || o.isAlly) continue;
@@ -3291,22 +3628,31 @@
       var nx = dist > 1e-3 ? dx / dist : 1;
       var ny = dist > 1e-3 ? dy / dist : 0;
       var pushR = safeDist + 10;
-      var newX = vip.x + nx * pushR;
-      var newY = Utils.clamp(vip.y + ny * pushR, 60, this.height - 60);
-      var maxX = (isCoastal && o.type !== ENTITY.SHIP) ? Math.max(60, this.shoreX(newY) - 70) : (this.width - 60);
-      newX = Utils.clamp(newX, 60, maxX);
-      // If clamping left the unit still inside safeDist (e.g. near left map edge), push rightward away from VIP
-      var cdx = newX - vip.x;
-      var cdy = newY - vip.y;
-      if (cdx * cdx + cdy * cdy < safeDistSq) {
-        newX = Utils.clamp(vip.x + Math.sqrt(Math.max(0, safeDistSq - cdy * cdy)) + 12, 60, maxX);
+      var best = clampSpot(vip.x + nx * pushR, vip.y + ny * pushR, o.type);
+      if (best.dSq < safeDistSq) {
+        // Clamping left the unit inside safeDist (e.g. pinned against map edge like x=60 or shore):
+        // try tangential ±90° and cardinal fallbacks, keeping the first valid or farthest candidate.
+        var candidates = [
+          clampSpot(vip.x - ny * pushR, vip.y + nx * pushR, o.type),
+          clampSpot(vip.x + ny * pushR, vip.y - nx * pushR, o.type),
+          clampSpot(vip.x - nx * pushR, vip.y - ny * pushR, o.type),
+          clampSpot(vip.x + pushR, vip.y, o.type),
+          clampSpot(vip.x, vip.y + pushR, o.type),
+          clampSpot(vip.x, vip.y - pushR, o.type)
+        ];
+        for (var ci = 0; ci < candidates.length; ci++) {
+          if (candidates[ci].dSq > best.dSq) {
+            best = candidates[ci];
+            if (best.dSq >= safeDistSq) break;
+          }
+        }
       }
-      o.x = newX;
-      o.y = newY;
-      o.oldx = newX;
-      o.oldy = newY;
-      if (typeof o.patrolOriginX === 'number') o.patrolOriginX = newX;
-      if (typeof o.patrolOriginY === 'number') o.patrolOriginY = newY;
+      o.x = best.x;
+      o.y = best.y;
+      o.oldx = best.x;
+      o.oldy = best.y;
+      if (typeof o.patrolOriginX === 'number') o.patrolOriginX = best.x;
+      if (typeof o.patrolOriginY === 'number') o.patrolOriginY = best.y;
     }
   };
 
@@ -3441,6 +3787,7 @@
     p.grazeMinDistSq = Infinity;
     p.fromAlly = Boolean(opts && opts.fromAlly);
     p.isSkirmish = Boolean(opts && opts.isSkirmish);
+    p.maxDist = (opts && typeof opts.maxDist === 'number') ? opts.maxDist : 0;
     return p;
   };
 
@@ -3858,7 +4205,8 @@
     var spawnX = coastal ? this.width * 0.42 : this.width * 0.5;
     var spawnY = coastal ? this.height * 0.5 : this.height * 0.55;
     var vip = this.vipEscort;
-    var vipMinDist = CANNON_RANGE + 10;
+    // INVARIANT: match clearEnemiesAroundVip so escort cannons never start inside skirmishRange.
+    var vipMinDist = Math.max(CANNON_RANGE, (vip && vip.skirmishRange) || 0) + HQ_CANNON_SAFETY_MARGIN;
     var vipMinDistSq = vipMinDist * vipMinDist;
     var spawnMinDistSq = 230 * 230;
     var margin = 95;
@@ -4531,8 +4879,9 @@
     }
 
     // Allied infantry squads (cohesive 1- or 2-rank firing lines, never count as goals)
-    if (cfg.allyCount > 0 && placedWagons.length > 0) {
-      this.spawnAllies(cfg.allyCount, placedWagons, { coastal: coastal });
+    var effectiveAllyCount = cfg.allyCount + (this.sparedKnoxBonus ? 2 : 0);
+    if (effectiveAllyCount > 0 && placedWagons.length > 0) {
+      this.spawnAllies(effectiveAllyCount, placedWagons, { coastal: coastal });
     }
 
     // Unified key-unit protection objectives (Level 4: Brooklyn barge, Level 7: Saratoga HQ tent)
@@ -4709,9 +5058,10 @@
       this.initEscortOxCannons(roamSquads, { coastal: coastal });
     }
 
-    // Post-pass guarantee: no enemy unit of any type starts within CANNON_RANGE of vipEscort
-    if (this.vipEscort && !this.vipEscort.isMobile) {
-      this.clearEnemiesAroundVip(CANNON_RANGE + 10);
+    // INVARIANT: post-pass guarantee for EVERY level with vipEscort (L4 barge 380px, L7 hq_tent 340px);
+    // clearance derives from Math.max(CANNON_RANGE, skirmishRange) + HQ_CANNON_SAFETY_MARGIN, not 290px.
+    if (this.vipEscort) {
+      this.clearEnemiesAroundVip();
     }
 
     // Level 7 (Saratoga): interactive autumn pine canopy groves & firebreaks
@@ -4892,7 +5242,15 @@
     var initVy = cfg.ampY * cfg.speed * Math.cos(cfg.phase);
     var initA = Math.atan2(-initVx, -initVy);
 
-    var ship = this.spawnUnit(ENTITY.SHIP, initX, initY, initA, null);
+    var isFrenchAlly = Boolean(cfg.isFrenchAlly);
+    var ship = this.spawnUnit(ENTITY.SHIP, initX, initY, initA, null, isFrenchAlly);
+    if (isFrenchAlly) {
+      ship.isFrenchAlly = true;
+      ship.v = 0.022;
+      ship.hp = 6;
+      ship.maxHp = 6;
+      ship.skirmishCooldown = 1200 + idx * 650;
+    }
     ship.patrolCenterX = centerX;
     ship.patrolCenterY = centerY;
     ship.patrolAmpX = cfg.ampX;
@@ -5099,7 +5457,9 @@
     }
     var ytSquads = this.spawnRoamingSquads(120, { coastal: true, coastalPad: 155, targetSize: 8, faceTargets: ytAllyTargets });
     this.initEscortOxCannons(ytSquads, { coastal: true });
-    this.clearEnemiesAroundVip(CANNON_RANGE + 10);
+    // INVARIANT: derive clearance from Math.max(CANNON_RANGE, vipEscort.skirmishRange) + HQ_CANNON_SAFETY_MARGIN
+    // rather than hardcoded 290px (Washington's HQ skirmishRange is 360px).
+    this.clearEnemiesAroundVip();
 
     // 6 British Man-of-War frigates trapped in the York River (7 + 28 + 6 = 41 goals!)
     var shipConfigs = [
@@ -5112,6 +5472,15 @@
     ];
     for (var si = 0; si < shipConfigs.length; si++) {
       this.spawnPatrolShip(shipConfigs[si], si);
+    }
+
+    // 2 allied French frigates blockading the outer Chesapeake flank (excluded from targets_total/ship_count)
+    var frenchConfigs = [
+      { y: 690,  offsetX: 740, ampX: 38, ampY: 185, speed: 0.00017, phase: 0.6, isFrenchAlly: true },
+      { y: 1520, offsetX: 760, ampX: 40, ampY: 185, speed: 0.00016, phase: 3.4, isFrenchAlly: true }
+    ];
+    for (var fi = 0; fi < frenchConfigs.length; fi++) {
+      this.spawnPatrolShip(frenchConfigs[fi], fi);
     }
   };
 
@@ -6089,6 +6458,7 @@
     lastFocusedEl: null,
     activeModal: null,
     activeReplayCallback: null,
+    activeChoicePending: false,
     hintKeysText: 'Arrows / WASD: Turn & Dive/Climb \u2022 Space: Fire \u2022 P: Pause \u2022 R: Restart \u2022 M: Mute',
     hintTouchText: 'Drag to fly \u2022 Hold FIRE \u2022 Pause & Restart above',
     hintKeysNoFireText: 'Arrows / WASD: Turn & Dive/Climb \u2022 Space: Roar \u2022 P: Pause \u2022 M: Mute',
@@ -6099,14 +6469,17 @@
       var self = this;
       var ids = {
         canvasEl: 'game-canvas', hudTop: 'hud-top', displayBox: 'display',
-        menuButtons: 'menu-buttons', campaignBtn: 'campaign-button', singleBtn: 'single-game-button',
+        menuButtons: 'menu-buttons', continueCampaignBtn: 'continue-campaign-button',
+        campaignBtn: 'campaign-button', singleBtn: 'single-game-button',
+        menuDifficultyBtn: 'menu-difficulty-button',
         menuTiltBtn: 'menu-tilt-button', hudBars: 'hud-bars', healthTrack: 'health-track',
         healthFill: 'health-fill', heatTrack: 'heat-track',
         heatFill: 'heat-fill', altTrack: 'alt-track', altFill: 'alt-fill', hudStats: 'hud-stats',
         tiltBtn: 'tilt-btn',
         muteBtn: 'mute-btn', pauseBtn: 'pause-btn',
         pauseOverlay: 'pause-overlay', resumeBtn: 'resume-btn', pauseRestartBtn: 'pause-restart-btn',
-        pauseCameraBtn: 'pause-camera-btn',
+        pauseLevelsBtn: 'pause-levels-btn', pauseDifficultyBtn: 'pause-difficulty-btn',
+        pauseCameraBtn: 'pause-camera-btn', pauseCameraDesc: 'pause-camera-desc',
         pauseRecalibrateBtn: 'pause-recalibrate-btn', pauseDisableTiltBtn: 'pause-disable-tilt-btn',
         pauseMenuBtn: 'pause-menu-btn', fireButton: 'fire-button', fpsReadout: 'fps-readout',
         sensorStatus: 'sensor-status', controlsHint: 'controls-hint',
@@ -6149,6 +6522,32 @@
           first.focus();
         }
       });
+
+      // Tap-vs-scroll guard on #display.card so mobile users can scroll story cards without launching
+      if (this.displayBox) {
+        var cardTap = null;
+        this.displayBox.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (!self.displayBox.classList.contains('card')) return;
+          if (e.target && e.target.closest && e.target.closest('button, a')) return;
+          cardTap = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        });
+        this.displayBox.addEventListener('pointercancel', function (e) {
+          if (cardTap && cardTap.id === e.pointerId) cardTap = null;
+        });
+        this.displayBox.addEventListener('pointerup', function (e) {
+          if (!cardTap || cardTap.id !== e.pointerId) return;
+          var dx = e.clientX - cardTap.x;
+          var dy = e.clientY - cardTap.y;
+          cardTap = null;
+          if (dx * dx + dy * dy > 12 * 12) return;
+          if (e.target && e.target.closest && e.target.closest('button, a')) return;
+          if (self.displayBox.classList.contains('card') && typeof game !== 'undefined' && game.map && game.map.state === MAP_STATE.SPLASH) {
+            Sound.unlock();
+            game.launchSplashLevel();
+          }
+        });
+      }
     },
 
     _setChrome: function (menu, bars, pause, fire, playBtns, hint) {
@@ -6225,6 +6624,7 @@
     },
 
     closeModal: function (restoreFocus) {
+      this.activeChoicePending = false;
       if (!this.activeModal) return;
       var modalEl = this.activeModal;
       this.activeModal = null;
@@ -6296,6 +6696,18 @@
     showTitle: function (bestScore) {
       this.closeModal(false);
       this.activeReplayCallback = null;
+      this.resetOverwriteConfirm();
+      var cp = Utils.loadCheckpoint();
+      if (this.continueCampaignBtn && this.campaignBtn) {
+        if (cp && LEVELS[cp.level]) {
+          this.continueCampaignBtn.hidden = false;
+          this.continueCampaignBtn.textContent = 'Continue (L' + (cp.level + 1) + ' \u2014 ' + LEVELS[cp.level].title + ')';
+          this.campaignBtn.textContent = 'New Campaign';
+        } else {
+          this.continueCampaignBtn.hidden = true;
+          this.campaignBtn.textContent = 'Campaign';
+        }
+      }
       var bestLine = bestScore > 0
         ? '<div class="title-best-pill">Best Score: ' + bestScore + '</div>'
         : '';
@@ -6314,6 +6726,31 @@
       this.updateSensorButtons();
     },
 
+    resetOverwriteConfirm: function () {
+      if (this.overwriteTimerId !== null && this.overwriteTimerId !== undefined) {
+        clearTimeout(this.overwriteTimerId);
+        this.overwriteTimerId = null;
+      }
+      this.overwriteConfirmPending = false;
+      if (this.campaignBtn) {
+        this.campaignBtn.classList.remove('confirming');
+        var hasCp = Boolean(Utils.loadCheckpoint());
+        this.campaignBtn.textContent = hasCp ? 'New Campaign' : 'Campaign';
+      }
+    },
+
+    resetMenuConfirm: function () {
+      if (this.menuConfirmTimerId !== null && this.menuConfirmTimerId !== undefined) {
+        clearTimeout(this.menuConfirmTimerId);
+        this.menuConfirmTimerId = null;
+      }
+      this.menuConfirmPending = false;
+      if (this.pauseMenuBtn) {
+        this.pauseMenuBtn.classList.remove('confirming');
+        this.pauseMenuBtn.textContent = 'Main Menu';
+      }
+    },
+
     getLevelTag: function (cfg, idx) {
       if (idx === 0) return 'Tutorial';
       if (idx === LEVELS.length - 1) return 'Finale';
@@ -6324,6 +6761,12 @@
       if (cfg.mood === 'dawn') return 'Dawn';
       if (cfg.mood === 'autumn') return 'Autumn';
       return 'Skirmish';
+    },
+
+    getLevelFaction: function (cfg, idx) {
+      if (cfg && cfg.enemyFaction === 'patriot') return 'Crown';
+      if (cfg && cfg.enemyFaction === 'british') return 'Continental';
+      return idx <= 2 ? 'Crown' : 'Continental';
     },
 
     isLevelSelectOpen: function () {
@@ -6338,6 +6781,7 @@
         (function (idx) {
           var cfg = LEVELS[idx];
           var tag = self.getLevelTag(cfg, idx);
+          var faction = self.getLevelFaction(cfg, idx);
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'level-card';
@@ -6346,7 +6790,7 @@
           var numSpan = document.createElement('span');
           numSpan.className = 'level-card-num';
           numSpan.setAttribute('aria-hidden', 'true');
-          numSpan.textContent = String(idx);
+          numSpan.textContent = String(idx + 1);
 
           var infoDiv = document.createElement('span');
           infoDiv.className = 'level-card-info';
@@ -6366,14 +6810,18 @@
           dateSpan.className = 'level-card-date';
           dateSpan.textContent = cfg.date || '';
 
+          var metaSpan = document.createElement('span');
+          metaSpan.className = 'level-card-meta';
+
           topDiv.appendChild(titleSpan);
           topDiv.appendChild(tagSpan);
           infoDiv.appendChild(topDiv);
           infoDiv.appendChild(dateSpan);
+          infoDiv.appendChild(metaSpan);
           btn.appendChild(numSpan);
           btn.appendChild(infoDiv);
 
-          btn.setAttribute('aria-label', 'Battle ' + idx + ': ' + cfg.title + (cfg.date ? ', ' + cfg.date : '') + ', ' + tag);
+          btn.setAttribute('aria-label', 'Battle ' + (idx + 1) + ': ' + cfg.title + (cfg.date ? ', ' + cfg.date : '') + ', ' + faction + ', ' + tag);
           btn.addEventListener('click', function () {
             Sound.unlock();
             self.hideLevelSelect(false);
@@ -6400,9 +6848,57 @@
       this.levelSelectBuilt = true;
     },
 
+    refreshLevelSelectMeta: function () {
+      if (!this.levelSelectGrid) return;
+      var records = Utils.loadLevelRecords();
+      var cards = this.levelSelectGrid.querySelectorAll('.level-card');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var idx = parseInt(card.getAttribute('data-level-index'), 10);
+        if (!isFinite(idx) || idx < 0 || idx >= LEVELS.length) continue;
+        var cfg = LEVELS[idx];
+        var tag = this.getLevelTag(cfg, idx);
+        var faction = this.getLevelFaction(cfg, idx);
+        var rec = records[String(idx)] || null;
+        var cleared = Boolean(rec && rec.cleared);
+        var bestScore = (rec && typeof rec.bestScore === 'number' && isFinite(rec.bestScore)) ? Math.max(0, Math.floor(rec.bestScore)) : 0;
+        var medals = (rec && rec.medals && typeof rec.medals === 'object') ? rec.medals : {};
+
+        card.classList.toggle('cleared', cleared);
+        var metaEl = card.querySelector('.level-card-meta');
+        if (metaEl) {
+          var statusHtml = cleared
+            ? '<span class="level-card-cleared">&#10003; Cleared</span>' +
+              '<span class="level-card-best">Best ' + bestScore + '</span>'
+            : '';
+          var medalHtml =
+            '<span class="level-card-medals" aria-hidden="true">' +
+              '<span class="level-medal-pip' + (medals.valor ? ' earned' : '') + '" title="Valor">&#9733;</span>' +
+              '<span class="level-medal-pip' + (medals.precision ? ' earned' : '') + '" title="Precision (No Friendly Fire)">&#9678;</span>' +
+              '<span class="level-medal-pip' + (medals.guardian ? ' earned' : '') + '" title="Guardian (All Allies Survived)">&#9960;</span>' +
+            '</span>';
+          metaEl.innerHTML =
+            '<span class="level-card-faction ' + faction.toLowerCase() + '">' + faction + '</span>' +
+            statusHtml +
+            medalHtml;
+        }
+
+        var medalParts = [];
+        if (medals.valor) medalParts.push('Valor');
+        if (medals.precision) medalParts.push('Precision');
+        if (medals.guardian) medalParts.push('Guardian');
+        var ariaText = 'Battle ' + (idx + 1) + ': ' + cfg.title +
+          (cfg.date ? ', ' + cfg.date : '') +
+          ', ' + faction + ', ' + tag +
+          (cleared ? ', Cleared, Best ' + bestScore + (medalParts.length ? ', Medals: ' + medalParts.join(', ') : '') : '');
+        card.setAttribute('aria-label', ariaText);
+      }
+    },
+
     showLevelSelect: function (game) {
       if (!this.levelSelectOverlay) return;
       this.buildLevelSelect(game);
+      this.refreshLevelSelectMeta();
       this.levelSelectOverlay.classList.add('visible');
       var firstBtn = this.levelSelectGrid ? this.levelSelectGrid.querySelector('.level-card') : this.levelSelectBackBtn;
       this.openModal(this.levelSelectOverlay, firstBtn);
@@ -6438,7 +6934,9 @@
     showSummary: function (opts, game) {
       this.closeModal(false);
       var isWin = Boolean(opts.victory);
-      var hasNext = Boolean(isWin && opts.hasNextLevel);
+      var choices = Array.isArray(opts.choices) ? opts.choices : [];
+      var hasChoices = Boolean(isWin && choices.length > 0);
+      var hasNext = Boolean(isWin && opts.hasNextLevel && !hasChoices);
       var showLevels = Boolean(opts.showLevelsButton);
       var heading = opts.heading || (isWin ? 'Victory!' : 'Defeat');
       var headingColor = isWin ? '#f5d67b' : '#ff8787';
@@ -6446,32 +6944,53 @@
       var mins = Math.floor(secs / 60);
       var rem = secs % 60;
       var timeStr = mins + ':' + (rem < 10 ? '0' : '') + rem;
+      var timeLabel = isWin ? 'Completion Time' : 'Time Survived';
       var newBestBadge = opts.isNewBest ? '<span class="new-best-badge">NEW BEST!</span>' : '';
       var targetsLabel = opts.targetsLabel || 'Targets Burned';
       var targetsText = (opts.targetsBurned || 0) + ' / ' + (opts.targetsTotal || 0);
 
       this.activeReplayCallback = typeof opts.onReplay === 'function' ? opts.onReplay : null;
+      this.activeChoicePending = hasChoices;
 
       var buttonsHtml = '';
-      if (hasNext) {
+      if (hasChoices) {
+        for (var ci = 0; ci < choices.length; ci++) {
+          var ch = choices[ci];
+          var cls = 'summary-btn summary-choice-btn' + (ch.primary ? ' primary' : '');
+          buttonsHtml += '<button type="button" class="' + cls + '" id="summary-choice-' + ci + '">' + ch.label + '</button>';
+        }
+      } else if (hasNext) {
         buttonsHtml += '<button type="button" class="summary-btn primary" id="summary-next-btn">Next Level</button>';
       }
-      buttonsHtml += '<button type="button" class="summary-btn' + (hasNext ? '' : ' primary') + '" id="summary-replay-btn">Play Again (R)</button>';
+      buttonsHtml += '<button type="button" class="summary-btn' + ((hasNext || hasChoices) ? '' : ' primary') + '" id="summary-replay-btn">Play Again (R)</button>';
       if (showLevels) {
         buttonsHtml += '<button type="button" class="summary-btn" id="summary-levels-btn">Levels</button>';
       }
       buttonsHtml += '<button type="button" class="summary-btn" id="summary-menu-btn">Menu</button>';
 
       var subtitleHtml = opts.subtitle ? '<div class="summary-subtitle">' + opts.subtitle + '</div>' : '';
+      var epilogueHtml = opts.epilogue ? '<div class="summary-epilogue">' + opts.epilogue + '</div>' : '';
+      var medalsHtml = '';
+      if (isWin && opts.medals && typeof opts.medals === 'object') {
+        var m = opts.medals;
+        medalsHtml =
+          '<div class="summary-medals" aria-label="Commendations">' +
+            '<span class="summary-medal' + (m.valor ? ' earned' : '') + '">&#9733; Valor</span>' +
+            '<span class="summary-medal' + (m.precision ? ' earned' : '') + '">&#9678; Precision</span>' +
+            '<span class="summary-medal' + (m.guardian ? ' earned' : '') + '">&#9960; Guardian</span>' +
+          '</div>';
+      }
 
       var html =
         '<h1 id="display-title" style="color:' + headingColor + ';">' + heading + '</h1>' +
         subtitleHtml +
+        epilogueHtml +
+        medalsHtml +
         '<div class="summary-grid">' +
           '<div class="summary-cell"><div class="summary-label">Score</div><div class="summary-value">' + opts.score + '</div></div>' +
           '<div class="summary-cell"><div class="summary-label">Best</div><div class="summary-value">' + opts.bestScore + newBestBadge + '</div></div>' +
           '<div class="summary-cell"><div class="summary-label">' + targetsLabel + '</div><div class="summary-value">' + targetsText + '</div></div>' +
-          '<div class="summary-cell"><div class="summary-label">Time Survived</div><div class="summary-value">' + timeStr + '</div></div>' +
+          '<div class="summary-cell"><div class="summary-label">' + timeLabel + '</div><div class="summary-value">' + timeStr + '</div></div>' +
         '</div>' +
         '<div class="summary-actions">' + buttonsHtml + '</div>';
 
@@ -6484,6 +7003,24 @@
       this.onPlayingOrPaused = false;
       this._setChrome(false, null, false, false, false, false);
       this.updateSensorButtons();
+
+      var firstChoiceBtn = null;
+      if (hasChoices) {
+        for (var cbi = 0; cbi < choices.length; cbi++) {
+          (function (choiceIdx, choiceDef, hudSelf) {
+            var cBtn = document.getElementById('summary-choice-' + choiceIdx);
+            if (!cBtn) return;
+            if (!firstChoiceBtn) firstChoiceBtn = cBtn;
+            cBtn.addEventListener('click', function () {
+              Sound.unlock();
+              hudSelf.activeChoicePending = false;
+              if (typeof choiceDef.onSelect === 'function') {
+                choiceDef.onSelect();
+              }
+            });
+          })(cbi, choices[cbi], this);
+        }
+      }
 
       var nextBtn = document.getElementById('summary-next-btn');
       var replayBtn = document.getElementById('summary-replay-btn');
@@ -6519,7 +7056,7 @@
         });
       }
 
-      this.openModal(this.displayBox, nextBtn || replayBtn);
+      this.openModal(this.displayBox, firstChoiceBtn || nextBtn || replayBtn);
     },
 
     updateFireButtonMode: function (fireDisabled) {
@@ -6546,6 +7083,7 @@
     },
 
     setPaused: function (isPaused) {
+      this.resetMenuConfirm();
       if (isPaused) {
         this.onPlayingOrPaused = true;
         this.pauseOverlay.classList.add('visible');
@@ -6641,9 +7179,20 @@
     },
 
     updateCameraButton: function (mode) {
-      if (!this.pauseCameraBtn) return;
-      var label = CAMERA_LABELS[mode] || 'Comfort';
-      this.pauseCameraBtn.textContent = 'Camera: ' + label;
+      if (this.pauseCameraBtn) {
+        var label = CAMERA_LABELS[mode] || 'Comfort';
+        this.pauseCameraBtn.textContent = 'Camera: ' + label;
+      }
+      if (this.pauseCameraDesc) {
+        this.pauseCameraDesc.textContent = CAMERA_DESCRIPTIONS[mode] || CAMERA_DESCRIPTIONS.comfort;
+      }
+    },
+
+    updateDifficultyButtons: function (diff) {
+      var preset = DIFFICULTY_PRESETS[diff] || DIFFICULTY_PRESETS.continental;
+      var text = 'Difficulty: ' + preset.label;
+      if (this.menuDifficultyBtn) this.menuDifficultyBtn.textContent = text;
+      if (this.pauseDifficultyBtn) this.pauseDifficultyBtn.textContent = text;
     },
 
     updateSensorButtons: function (canRequest, active) {
@@ -8136,10 +8685,10 @@
 
         // Outer curved timber hull
         this.hullPath(ctx);
-        ctx.fillStyle = o.burned ? '#261e18' : '#6b4226';
+        ctx.fillStyle = o.burned ? '#261e18' : (o.isFrenchAlly ? '#3b4a62' : '#6b4226');
         ctx.fill();
-        ctx.strokeStyle = o.burned ? '#18120e' : '#f0e2c2';
-        ctx.lineWidth = o.burned ? 1.4 : 1.1;
+        ctx.strokeStyle = o.burned ? '#18120e' : (o.isFrenchAlly ? '#4c88ff' : '#f0e2c2');
+        ctx.lineWidth = o.burned ? 1.4 : (o.isFrenchAlly ? 1.6 : 1.1);
         ctx.stroke();
 
         // Inner deck planking & ribs
@@ -8259,7 +8808,7 @@
             ctx.stroke();
           }
 
-          // Fluttering Red Ensign naval pennant at stern with canton detail, aligned to world wind
+          // Fluttering naval pennant at stern aligned to world wind (Bourbon white/gold for French allies, Red Ensign for British)
           var flagWave = REDUCED_MOTION ? 0 : Math.sin(this.animTime * 0.009 + (o.patrolPhase || 0)) * 3.0;
           ctx.save();
           ctx.translate(0, 46);
@@ -8269,25 +8818,47 @@
           ctx.quadraticCurveTo(7, -3 + flagWave * 0.5, 16, flagWave);
           ctx.lineTo(0, 5 + flagWave * 0.2);
           ctx.closePath();
-          ctx.fillStyle = '#c92a2a';
-          ctx.fill();
-          // Tiny Union canton corner
-          ctx.fillStyle = '#1b365d';
-          ctx.fillRect(0.4, 0.2, 4.4, 2.5);
-          ctx.strokeStyle = '#f8f0d8';
-          ctx.lineWidth = 0.6;
-          ctx.beginPath();
-          ctx.moveTo(0.4, 1.45); ctx.lineTo(4.8, 1.45);
-          ctx.moveTo(2.6, 0.2); ctx.lineTo(2.6, 2.7);
-          ctx.stroke();
-          ctx.strokeStyle = '#f8f0d8';
-          ctx.lineWidth = 0.5;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(7, -3 + flagWave * 0.5, 16, flagWave);
-          ctx.lineTo(0, 5 + flagWave * 0.2);
-          ctx.closePath();
-          ctx.stroke();
+          if (o.isFrenchAlly) {
+            ctx.fillStyle = '#f8f5ec';
+            ctx.fill();
+            // Royal blue hoist bar & gold fleur-de-lis dots
+            ctx.fillStyle = '#1e4a9a';
+            ctx.fillRect(0.3, 0.2, 3.0, 4.4);
+            ctx.fillStyle = '#d4a62a';
+            ctx.beginPath();
+            ctx.arc(6.0, 1.3 + flagWave * 0.15, 0.9, 0, Math.PI * 2);
+            ctx.arc(8.2, 2.2 + flagWave * 0.25, 0.85, 0, Math.PI * 2);
+            ctx.arc(6.2, 3.2 + flagWave * 0.2, 0.85, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#1e4a9a';
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(7, -3 + flagWave * 0.5, 16, flagWave);
+            ctx.lineTo(0, 5 + flagWave * 0.2);
+            ctx.closePath();
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#c92a2a';
+            ctx.fill();
+            // Tiny Union canton corner
+            ctx.fillStyle = '#1b365d';
+            ctx.fillRect(0.4, 0.2, 4.4, 2.5);
+            ctx.strokeStyle = '#f8f0d8';
+            ctx.lineWidth = 0.6;
+            ctx.beginPath();
+            ctx.moveTo(0.4, 1.45); ctx.lineTo(4.8, 1.45);
+            ctx.moveTo(2.6, 0.2); ctx.lineTo(2.6, 2.7);
+            ctx.stroke();
+            ctx.strokeStyle = '#f8f0d8';
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(7, -3 + flagWave * 0.5, 16, flagWave);
+            ctx.lineTo(0, 5 + flagWave * 0.2);
+            ctx.closePath();
+            ctx.stroke();
+          }
           ctx.restore();
         }
 
@@ -9945,6 +10516,8 @@
       var isComfort = mode === 'comfort';
       var isNorthUp = mode === 'north-up';
 
+      var isPlaying = map.state === MAP_STATE.PLAYING;
+
       // Decouple camera rotation (camA) from dragon heading (meA)
       var lead = 0;
       if (!this.camInitialized) {
@@ -9958,7 +10531,7 @@
       } else if (mode === 'classic') {
         this.camA = meA;
         lead = 0;
-      } else {
+      } else if (isPlaying && dt > 0) {
         // 'comfort': damped follow with rate limit and hard lead cap
         var MAX_LEAD = 0.45;
         var CAM_FOLLOW_K = 0.0045;
@@ -9973,18 +10546,22 @@
           this.camA = Utils.normalizeAngle(meA - Math.sign(lead) * MAX_LEAD);
           lead = Utils.normalizeAngle(meA - this.camA);
         }
+      } else {
+        lead = Utils.normalizeAngle(meA - this.camA);
       }
 
       var camA = this.camA;
       var camCos = Math.cos(-camA);
       var camSin = Math.sin(-camA);
 
-      // Subtle turn zoom-out in comfort mode
+      // Subtle turn zoom-out in comfort mode (freeze while paused / non-playing)
       var targetZoom = isComfort ? (1 - 0.05 * Math.abs(bankRatio)) : 1;
-      if (dt > 0) {
-        this.smoothTurnZoom += (targetZoom - this.smoothTurnZoom) * (1 - Math.exp(-0.006 * dt));
-      } else {
-        this.smoothTurnZoom = targetZoom;
+      if (isPlaying) {
+        if (dt > 0) {
+          this.smoothTurnZoom += (targetZoom - this.smoothTurnZoom) * (1 - Math.exp(-0.006 * dt));
+        } else {
+          this.smoothTurnZoom = targetZoom;
+        }
       }
       var effScale = this.scale * this.smoothTurnZoom;
       var effViewW = this.cssW / effScale;
@@ -10249,8 +10826,8 @@
           leftColor: underAttack ? '#ff8787' : (defCritical ? '#ff9f43' : '#6ee093'),
           rightColor: underAttack ? '#8f2424' : (defCritical ? '#7a3512' : '#234d36'),
           textColor: underAttack ? '#ffe3e3' : (defCritical ? '#ffe8cc' : '#c9f7d6'),
-          radius: 78,
-          minDist: 108,
+          radius: 98,
+          minDist: 128,
           prefix: (underAttack || defCritical) ? '! ' : '',
           alert: underAttack,
           hpFrac: defHpFrac
@@ -11030,6 +11607,7 @@
     lastLeftTapTime: 0,
     lastRightTapTime: 0,
     pendingWingGust: false,
+    lastRestartPromptMs: 0,
 
     init: function (game) {
       var self = this;
@@ -11083,7 +11661,18 @@
               var st = game.map.state;
               var isEnd = (st === MAP_STATE.DEFEAT || st === MAP_STATE.VICTORY ||
                            st === MAP_STATE.DEFEAT_LAST_FRAME || st === MAP_STATE.VICTORY_LAST_FRAME);
-              if (st === MAP_STATE.PLAYING || st === MAP_STATE.PAUSED || isEnd) {
+              if (st === MAP_STATE.PLAYING) {
+                var nowR = Utils.now();
+                if (nowR - self.lastRestartPromptMs <= 2500) {
+                  self.lastRestartPromptMs = 0;
+                  HUD.showSensorStatus('', 0);
+                  game.restartLevel();
+                } else {
+                  self.lastRestartPromptMs = nowR;
+                  HUD.showSensorStatus('Press R again to restart', 2500);
+                }
+              } else if (st === MAP_STATE.PAUSED || isEnd) {
+                self.lastRestartPromptMs = 0;
                 if (isEnd && typeof HUD.activeReplayCallback === 'function') {
                   HUD.activeReplayCallback();
                 } else {
@@ -11112,6 +11701,7 @@
                        game.map && game.map.state === MAP_STATE.VICTORY &&
                        game.mode === MODE.CAMPAIGN &&
                        game.level < LEVELS.length - 1 &&
+                       !HUD.activeChoicePending &&
                        !isButton) {
               game.nextLevel();
               return;
@@ -11556,10 +12146,13 @@
     this.isNewBest = false;
     this.combo = 0;
     this.comboTimer = 0;
+    this.difficulty = Utils.loadDifficulty();
     this.friendlyFireCount = 0;
-    this.maxFriendlyFire = 3;
+    this.maxFriendlyFire = (DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.continental).maxFF;
     this.friendlyFireCooldown = 0;
     this.timeElapsed = 0;
+    this.sparedKnox = false;
+    this.dragonsSlain = 0;
 
     // Game juice timers
     this.shakeTimer = 0;
@@ -11665,8 +12258,35 @@
     }
   };
 
+  Game.prototype.applyDifficulty = function () {
+    var preset = DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.continental;
+    this.maxFriendlyFire = preset.maxFF;
+    if (this.me) {
+      var baseDrain = (typeof this.me.base_fire_drain_rate === 'number') ? this.me.base_fire_drain_rate : (1 / 1400);
+      this.me.fire_drain_rate = baseDrain * preset.drainMult;
+    }
+    if (typeof HUD !== 'undefined' && HUD.updateDifficultyButtons) {
+      HUD.updateDifficultyButtons(this.difficulty);
+    }
+  };
+
+  Game.prototype.cycleDifficulty = function () {
+    var idx = DIFFICULTY_ORDER.indexOf(this.difficulty);
+    if (idx === -1) idx = 1;
+    var next = DIFFICULTY_ORDER[(idx + 1) % DIFFICULTY_ORDER.length];
+    this.difficulty = next;
+    Utils.saveDifficulty(next);
+    this.applyDifficulty();
+    if (this.map && (this.map.state === MAP_STATE.PLAYING || this.map.state === MAP_STATE.PAUSED)) {
+      HUD.updateStats(this);
+    }
+    return next;
+  };
+
   Game.prototype.addScore = function (pts) {
-    this.score += pts;
+    var preset = DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.continental;
+    var scaled = Math.round(pts * preset.scoreMult);
+    this.score += scaled;
   };
 
   Game.prototype.triggerRoar = function () {
@@ -11812,14 +12432,34 @@
     Particles.spawnText(proj.x, proj.y - 12, 'GRAZE! +' + SCORES.GRAZE, '#fff3bf', 1.0);
   };
 
+  Game.prototype.getCampaignEpilogue = function () {
+    var mapRef = this.map;
+    var alliesAlive = mapRef ? Math.max(0, mapRef.allies_alive) : 0;
+    var alliesTotal = mapRef ? Math.max(0, mapRef.allies_total) : 0;
+    var knoxLine = this.sparedKnox
+      ? 'Knox\u2019s last ox-sled, spared in the Vermont snow, reached Dorchester Heights and hastened the British retreat from Boston.'
+      : 'Though Knox\u2019s artillery train burned in the Vermont snow, colonial resolve held firm from Boston Harbor to the Chesapeake.';
+    var dragonLine = this.dragonsSlain === 1
+      ? '1 Royal dragon fell to your flame.'
+      : this.dragonsSlain + ' Royal dragons fell to your flame.';
+    var allyLine = alliesTotal > 0
+      ? alliesAlive + ' of ' + alliesTotal + ' allied units endured the final siege.'
+      : 'The allied line held to the end.';
+    return '<strong>Treaty of Paris, 1781\u20131783</strong><br>' +
+           knoxLine + ' ' + allyLine + ' ' + dragonLine +
+           ' On September 3, 1783, Britain recognized the independence of the United States.';
+  };
+
   Game.prototype.showCampaignComplete = function () {
     var finalGame = this;
     var prevMap = this.map;
+    Utils.clearCheckpoint();
     this.commitBestScore();
     Input.releaseWakeLock();
     HUD.showSummary({
       victory: true,
       heading: 'Campaign Complete!',
+      epilogue: this.getCampaignEpilogue(),
       score: this.score,
       bestScore: this.bestScore,
       isNewBest: this.isNewBest,
@@ -11828,6 +12468,7 @@
       timeMs: this.timeElapsed,
       hasNextLevel: false,
       onReplay: function () {
+        Utils.clearCheckpoint();
         finalGame.level = -1;
         finalGame.resetStats();
         finalGame.nextLevel();
@@ -11839,6 +12480,7 @@
   Game.prototype.init = function () {
     var self = this;
     HUD.init();
+    this.applyDifficulty();
     Sound.initState();
     Renderer.init(document.getElementById('game-canvas'));
     Input.init(this);
@@ -11858,13 +12500,51 @@
     // Menu button handlers
     HUD.singleBtn.addEventListener('click', function () {
       Sound.unlock();
+      HUD.resetOverwriteConfirm();
       HUD.showLevelSelect(self);
     });
 
+    if (HUD.continueCampaignBtn) {
+      HUD.continueCampaignBtn.addEventListener('click', function () {
+        Sound.unlock();
+        HUD.resetOverwriteConfirm();
+        self.continueCampaign();
+      });
+    }
+
     HUD.campaignBtn.addEventListener('click', function () {
       Sound.unlock();
+      var hasSave = Boolean(Utils.loadCheckpoint());
+      if (hasSave && !HUD.overwriteConfirmPending) {
+        HUD.overwriteConfirmPending = true;
+        HUD.campaignBtn.classList.add('confirming');
+        HUD.campaignBtn.textContent = 'Overwrite Save?';
+        if (HUD.overwriteTimerId !== null && HUD.overwriteTimerId !== undefined) {
+          clearTimeout(HUD.overwriteTimerId);
+        }
+        HUD.overwriteTimerId = setTimeout(function () {
+          HUD.resetOverwriteConfirm();
+        }, 3000);
+        return;
+      }
+      HUD.resetOverwriteConfirm();
+      Utils.clearCheckpoint();
       self.startCampaign();
     });
+
+    if (HUD.menuDifficultyBtn) {
+      HUD.menuDifficultyBtn.addEventListener('click', function () {
+        Sound.unlock();
+        self.cycleDifficulty();
+      });
+    }
+
+    if (HUD.pauseDifficultyBtn) {
+      HUD.pauseDifficultyBtn.addEventListener('click', function () {
+        Sound.unlock();
+        self.cycleDifficulty();
+      });
+    }
 
     HUD.menuTiltBtn.addEventListener('click', function () {
       Input.requestMotionPermission();
@@ -11895,6 +12575,15 @@
       self.restartLevel();
     });
 
+    if (HUD.pauseLevelsBtn) {
+      HUD.pauseLevelsBtn.addEventListener('click', function () {
+        Sound.unlock();
+        HUD.resetMenuConfirm();
+        self.returnToMenu();
+        HUD.showLevelSelect(self);
+      });
+    }
+
     if (HUD.pauseCameraBtn) {
       HUD.pauseCameraBtn.addEventListener('click', function () {
         Sound.unlock();
@@ -11904,6 +12593,19 @@
     }
 
     HUD.pauseMenuBtn.addEventListener('click', function () {
+      if (self.mode === MODE.CAMPAIGN && !HUD.menuConfirmPending) {
+        HUD.menuConfirmPending = true;
+        HUD.pauseMenuBtn.classList.add('confirming');
+        HUD.pauseMenuBtn.textContent = 'Confirm?';
+        if (HUD.menuConfirmTimerId !== null && HUD.menuConfirmTimerId !== undefined) {
+          clearTimeout(HUD.menuConfirmTimerId);
+        }
+        HUD.menuConfirmTimerId = setTimeout(function () {
+          HUD.resetMenuConfirm();
+        }, 3000);
+        return;
+      }
+      HUD.resetMenuConfirm();
       self.returnToMenu();
     });
 
@@ -11981,6 +12683,8 @@
     this.friendlyFireCount = 0;
     this.friendlyFireCooldown = 0;
     this.timeElapsed = 0;
+    this.sparedKnox = false;
+    this.dragonsSlain = 0;
     this.shakeTimer = 0;
     this.shakeIntensity = 0;
     this.hitFlashAlpha = 0;
@@ -12030,6 +12734,25 @@
     this.level = idx;
     this.loadBestScoreForMode();
     this.resetStats();
+    this.createLevel(true);
+  };
+
+  Game.prototype.continueCampaign = function () {
+    var cp = Utils.loadCheckpoint();
+    if (!cp) {
+      this.startCampaign();
+      return;
+    }
+    this.mode = MODE.CAMPAIGN;
+    this.level = cp.level;
+    this.loadBestScoreForMode();
+    this.resetStats();
+    this.score = cp.score;
+    this.levelStartScore = cp.score;
+    this.isNewBest = Boolean(cp.isNewBest);
+    this.levelStartIsNewBest = Boolean(cp.isNewBest);
+    this.sparedKnox = Boolean(cp.sparedKnox);
+    this.dragonsSlain = cp.dragonsSlain || 0;
     this.createLevel(true);
   };
 
@@ -12083,11 +12806,21 @@
         this.level += 1;
       }
       if (this.level >= LEVELS.length) {
+        Utils.clearCheckpoint();
         this.showCampaignComplete();
         return;
       }
       this.levelStartScore = this.score;
       this.levelStartIsNewBest = this.isNewBest;
+      if (this.level >= 1 && this.level < LEVELS.length) {
+        Utils.saveCheckpoint({
+          level: this.level,
+          score: this.score,
+          isNewBest: Boolean(this.isNewBest),
+          sparedKnox: Boolean(this.sparedKnox),
+          dragonsSlain: this.dragonsSlain || 0
+        });
+      }
       this.createLevel(true);
     } else {
       this.createLevel(false);
@@ -12099,6 +12832,7 @@
       this.map.dispose();
     }
     Input.clearAll();
+    Input.lastRestartPromptMs = 0;
     Particles.clear();
     Renderer.lightningAlpha = 0;
     Renderer.camInitialized = false;
@@ -12108,6 +12842,7 @@
     var spawnX = this.map.isCoastal ? this.map.width * 0.42 : this.map.width * 0.5;
     var spawnY = this.map.isCoastal ? this.map.height * 0.5 : this.map.height * 0.55;
     this.me = new Player(spawnX, spawnY);
+    this.applyDifficulty();
     this.nearest_goal = null;
     this.timeElapsed = 0;
     this.combo = 0;
@@ -12127,7 +12862,10 @@
 
     if (showSplash && (this.mode === MODE.CAMPAIGN || this.mode === MODE.SINGLE_GAME) && cfg) {
       this.map.state = MAP_STATE.SPLASH;
-      HUD.showSplash(cfg.title + (cfg.date ? ' (' + cfg.date + ')' : ''), cfg.blurb, cfg.epigraph);
+      var splashBlurb = (this.mode === MODE.CAMPAIGN && this.level === 3 && this.sparedKnox)
+        ? 'Knox\u2019s spared ox-sled reached Dorchester Heights ahead of the gale. Heartened by the sight of Ticonderoga\u2019s gun and your defection from Howe\u2019s camp, two extra Continental volunteers rallied to our line. Break the British hold on Boston and drive them to the sea.<br>&mdash;Gen. George Washington, Continental Army'
+        : cfg.blurb;
+      HUD.showSplash(cfg.title + (cfg.date ? ' (' + cfg.date + ')' : ''), splashBlurb, cfg.epigraph);
     } else {
       this.initLevelObjective(cfg);
       this.map.state = MAP_STATE.PLAYING;
@@ -12665,7 +13403,7 @@
 
     var nearestGoal = null;
     var nearestGoalDistSq = Infinity;
-    var activeLookDist = Renderer.lookDistance || LOOK_DISTANCE;
+    var activeLookDist = ACTIVE_LOOK_DIST;
     var lookDistSq = activeLookDist * activeLookDist;
 
     // Defensive small-arms return fire for friendly escort boats (never hurts player, never awards score, only targets INFANTRY/CAVALRY)
@@ -12846,10 +13584,14 @@
           continue;
         }
 
-        if (o.type === ENTITY.BULLET && typeof o.spawnX === 'number' && typeof o.spawnY === 'number') {
+        if (typeof o.spawnX === 'number' && typeof o.spawnY === 'number') {
+          var projMaxDist = o.maxDist || (o.type === ENTITY.BULLET ? BULLET_MAX_DIST : CANNONBALL_MAX_DIST);
           var bdx = o.x - o.spawnX;
           var bdy = o.y - o.spawnY;
-          if (bdx * bdx + bdy * bdy > BULLET_MAX_DIST * BULLET_MAX_DIST) {
+          if (bdx * bdx + bdy * bdy > projMaxDist * projMaxDist) {
+            if (!o.fromAlly && o.type === ENTITY.CANNONBALL && o.grazePending && !o.grazed) {
+              this.awardGraze(o);
+            }
             o.active = false;
             continue;
           }
@@ -12861,10 +13603,23 @@
         }
 
         if (o.fromAlly) {
-          // Allied musket shots NEVER hit the player, NEVER award score/combo, and ONLY hit enemy INFANTRY/CAVALRY
+          // Allied shots NEVER hit the player and NEVER award score/combo; musket shots hit INFANTRY/CAVALRY, cannonballs bombard enemy SHIPS down to 1 HP
           for (var ti = 0; ti < map.objects.length; ti++) {
             var tgt = map.objects[ti];
             if (!tgt.active || tgt.isAlly || tgt.burned) continue;
+            if (o.type === ENTITY.CANNONBALL && tgt.type === ENTITY.SHIP) {
+              var shipHitR = 36;
+              if (Utils.segmentCircleIntersects(o.oldx - tgt.x, o.oldy - tgt.y, o.x - tgt.x, o.y - tgt.y, 0, 0, shipHitR)) {
+                o.active = false;
+                tgt.hitFlash = 140;
+                if (tgt.hp > 1) tgt.hp = Math.max(1, tgt.hp - 1);
+                Particles.spawnSpark(o.x, o.y, '#ffe066', 6);
+                Particles.spawnSpark(o.x, o.y, '#c48a4c', 5);
+                Particles.spawnSmoke(o.x, o.y, 0, -0.02, 7.5, 560, true);
+                break;
+              }
+              continue;
+            }
             if (tgt.type !== ENTITY.INFANTRY && tgt.type !== ENTITY.CAVALRY) continue;
             var hitR = 10;
             if (Utils.segmentCircleIntersects(o.oldx - tgt.x, o.oldy - tgt.y, o.x - tgt.x, o.y - tgt.y, 0, 0, hitR)) {
@@ -12898,7 +13653,8 @@
           if (canHitPlayer) {
             var rawDmg = isCannonball ? DAMAGE.CANNONBALL : DAMAGE.BULLET;
             var dmgScale = 1.3 - 0.8 * Math.max(0, Math.min(1, me.altitude));
-            var dmg = rawDmg * dmgScale;
+            var dmgPreset = DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.continental;
+            var dmg = rawDmg * dmgScale * dmgPreset.dmgMult;
             me.health = Math.max(0, me.health - dmg);
             if (isCannonball) {
               me.invuln_timer = 350; // brief i-frames after cannonball hit
@@ -13008,7 +13764,7 @@
         if (map.allies_alive > 0 && o.type === ENTITY.BULLET) {
           for (var ai = 0; ai < map.objects.length; ai++) {
             var allyTgt = map.objects[ai];
-            if (!allyTgt.active || !allyTgt.isAlly || allyTgt.burned) continue;
+            if (!allyTgt.active || !allyTgt.isAlly || allyTgt.isFrenchAlly || allyTgt.burned) continue;
             if (Utils.segmentCircleIntersects(o.oldx - allyTgt.x, o.oldy - allyTgt.y, o.x - allyTgt.x, o.y - allyTgt.y, 0, 0, 10)) {
               o.active = false;
               allyTgt.hp = (typeof allyTgt.hp === 'number' ? allyTgt.hp : 3) - 1;
@@ -13129,6 +13885,52 @@
                     Math.abs(right) < (Math.max(0, forward - 9) * 0.56) + entityMargin;
 
       if (o.isAlly) {
+        if (o.type === ENTITY.SHIP && o.isFrenchAlly) {
+          o.skirmishCooldown = Math.max(0, (o.skirmishCooldown || 0) - dt);
+          if (o.skirmishCooldown <= 0) {
+            var nearestBritShip = null;
+            var nearestBritDistSq = SHIP_CANNONBALL_MAX_DIST * SHIP_CANNONBALL_MAX_DIST;
+            for (var bsi = 0; bsi < map.objects.length; bsi++) {
+              var bs = map.objects[bsi];
+              if (!bs.active || bs.burned || bs.isAlly || bs.type !== ENTITY.SHIP) continue;
+              var bdx = bs.x - o.x;
+              var bdy = bs.y - o.y;
+              var bdSq = bdx * bdx + bdy * bdy;
+              if (bdSq < nearestBritDistSq) {
+                nearestBritDistSq = bdSq;
+                nearestBritShip = bs;
+              }
+            }
+            if (nearestBritShip) {
+              var frBaseAng = Math.atan2(nearestBritShip.y - o.y, nearestBritShip.x - o.x);
+              var frFwdX = -Math.sin(o.a);
+              var frFwdY = -Math.cos(o.a);
+              var frFired = false;
+              for (var fk = -1; fk <= 1; fk++) {
+                var fAlong = fk * 14;
+                var fAng = frBaseAng + fk * 0.12;
+                var fp = map.spawnProjectile(
+                  ENTITY.CANNONBALL,
+                  o.x + frFwdX * fAlong + Math.cos(fAng) * 18,
+                  o.y + frFwdY * fAlong + Math.sin(fAng) * 18,
+                  fAng,
+                  Math.cos(fAng) * 0.19,
+                  Math.sin(fAng) * 0.19,
+                  { fromAlly: true, isSkirmish: true, maxDist: SHIP_CANNONBALL_MAX_DIST }
+                );
+                if (!fp) break;
+                Particles.spawnMuzzle(fp.x, fp.y, Math.cos(fAng), Math.sin(fAng), true);
+                frFired = true;
+              }
+              if (frFired) {
+                Sound.playBroadside(Math.sqrt(distSq));
+                Particles.spawnSpark(o.x + Math.cos(frBaseAng) * 18, o.y + Math.sin(frBaseAng) * 18, '#a5d8ff', 8);
+              }
+              o.skirmishCooldown = 3600 + Math.random() * 900;
+            }
+          }
+          continue;
+        }
         if (inFlame) {
           o.burned = true;
           map.allies_alive = Math.max(0, map.allies_alive - 1);
@@ -13355,7 +14157,8 @@
                 ENTITY.CANNONBALL,
                 o.x + fwdX * along + sideDirX * 18,
                 o.y + fwdY * along + sideDirY * 18,
-                shotAng, shotDx, shotDy
+                shotAng, shotDx, shotDy,
+                { maxDist: SHIP_CANNONBALL_MAX_DIST }
               );
               if (!sp) break;
               Particles.spawnMuzzle(sp.x, sp.y, Math.cos(shotAng), Math.sin(shotAng), true);
@@ -13388,7 +14191,7 @@
                 bAng,
                 Math.cos(bAng) * 0.18,
                 Math.sin(bAng) * 0.18,
-                { fromAlly: false, isSkirmish: true }
+                { fromAlly: false, isSkirmish: true, maxDist: SHIP_CANNONBALL_MAX_DIST }
               );
               if (bShot) {
                 Particles.spawnMuzzle(bShot.x, bShot.y, Math.cos(bAng), Math.sin(bAng), true);
@@ -13775,14 +14578,47 @@
       Input.releaseWakeLock();
       Sound.updateAmbient(0, false, false);
       var isCampaignComplete = (this.mode === MODE.CAMPAIGN && this.level >= LEVELS.length - 1);
+      var isKnoxChoice = (this.mode === MODE.CAMPAIGN && this.level === 2);
       var gameSelf = this;
+      if (isCampaignComplete) {
+        Utils.clearCheckpoint();
+      }
+      var missionScore = Math.max(0, Math.floor(this.score - this.levelStartScore));
+      var alliesTotal = map.allies_total || 0;
+      var alliesAlive = map.allies_alive || 0;
+      var earnedMedals = {
+        valor: true,
+        precision: (this.friendlyFireCount === 0),
+        guardian: (alliesTotal === 0) ? true : (alliesAlive === alliesTotal)
+      };
+      Utils.saveLevelRecord(this.level, missionScore, earnedMedals);
       this.commitBestScore();
       HUD.showSummary({
         victory: true,
         heading: isCampaignComplete ? 'Campaign Complete!' : 'Victory!',
-        subtitle: (this.mode === MODE.CAMPAIGN && this.level === 2)
-          ? 'Ticonderoga\'s guns lie broken in the snow. Outside Boston, the Patriots stand without artillery.'
+        subtitle: isKnoxChoice
+          ? 'Ticonderoga\u2019s train lies broken in the snow. One final ox-sled remains beneath the pines\u2014spare it and cross to Washington, or burn it for the Crown.'
           : '',
+        epilogue: isCampaignComplete ? this.getCampaignEpilogue() : '',
+        medals: earnedMedals,
+        choices: isKnoxChoice ? [
+          {
+            label: 'Spare the Last Sled (Defection)',
+            primary: true,
+            onSelect: function () {
+              gameSelf.sparedKnox = true;
+              gameSelf.nextLevel();
+            }
+          },
+          {
+            label: 'Burn the Train (Crown Duty)',
+            primary: false,
+            onSelect: function () {
+              gameSelf.sparedKnox = false;
+              gameSelf.nextLevel();
+            }
+          }
+        ] : null,
         score: this.score,
         bestScore: this.bestScore,
         isNewBest: this.isNewBest,
@@ -13790,9 +14626,10 @@
         targetsBurned: map.targets_burned,
         targetsTotal: map.targets_total,
         timeMs: this.timeElapsed,
-        hasNextLevel: (this.mode === MODE.CAMPAIGN && this.level < LEVELS.length - 1),
+        hasNextLevel: (this.mode === MODE.CAMPAIGN && this.level < LEVELS.length - 1 && !isKnoxChoice),
         showLevelsButton: (this.mode === MODE.SINGLE_GAME),
         onReplay: isCampaignComplete ? function () {
+          Utils.clearCheckpoint();
           gameSelf.level = -1;
           gameSelf.resetStats();
           gameSelf.nextLevel();
@@ -13974,7 +14811,8 @@
             pForward < eConeTip + torsoRadius &&
             Math.abs(pRight) < (Math.max(0, pForward - 9) * 0.52) + torsoRadius
           ) {
-            me.health = Math.max(0, me.health - 10);
+            var dragonPreset = DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.continental;
+            me.health = Math.max(0, me.health - 10 * dragonPreset.dmgMult);
             me.invuln_timer = 550;
             this.shakeTimer = Math.max(this.shakeTimer, 220);
             this.shakeIntensity = Math.max(this.shakeIntensity, 6.2);
@@ -14017,6 +14855,7 @@
             d.dead = true;
             d.fireSize = 0;
             d.fireTimer = 0;
+            this.dragonsSlain += 1;
             Particles.spawnExplosion(d.x, d.y, 20);
             for (var ei = 0; ei < 8; ei++) {
               Particles.spawnEmber(d.x + (Math.random() - 0.5) * 28, d.y + (Math.random() - 0.5) * 28);
@@ -14035,7 +14874,7 @@
             this.hitstopTimer = Math.max(this.hitstopTimer, 45);
             this.shakeTimer = Math.max(this.shakeTimer, 240);
             this.shakeIntensity = Math.max(this.shakeIntensity, 6.2);
-            Sound.playBurn(ENTITY.SHIP, 2);
+            Sound.playDragonSlay();
             this.addScore(800);
             Particles.spawnText(d.x, d.y - 16, '+800 DRAGON!', '#ffe066', 1.25);
             if (typeof map.spawnPickup === 'function') {
@@ -14099,9 +14938,9 @@
     }
 
     var alpha = Utils.clamp(this.accumulator / LOGIC_STEP, 0, 1);
-    if (this.map && (this.map.state === MAP_STATE.DEFEAT || this.map.state === MAP_STATE.VICTORY)) {
+    if (this.map && (this.map.state === MAP_STATE.DEFEAT || this.map.state === MAP_STATE.VICTORY || this.map.state === MAP_STATE.PAUSED)) {
       if (this.needsRedraw) {
-        Renderer.render(this, 1, 0);
+        Renderer.render(this, this.map.state === MAP_STATE.PAUSED ? alpha : 1, 0);
         this.needsRedraw = false;
       }
       return;
