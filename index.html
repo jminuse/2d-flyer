@@ -400,14 +400,116 @@
   }
 
   #display.summary {
-    background: rgba(20, 22, 17, 0.93);
-    color: #f6f0e1;
-    border: 2px solid rgba(226, 198, 128, 0.65);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.68);
+    position: fixed;
+    background: linear-gradient(180deg, rgba(247, 239, 218, 0.96) 0%, rgba(235, 222, 190, 0.95) 100%);
+    color: #241b11;
+    border: 2px solid #6b5332;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), inset 0 0 0 3px rgba(140, 112, 70, 0.18), inset 0 0 28px rgba(120, 88, 44, 0.12);
     pointer-events: auto;
     z-index: 35;
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
+    overflow: visible;
+  }
+
+  #display.summary .summary-subtitle,
+  #display.summary .summary-epilogue,
+  #display.summary .summary-label {
+    color: #4a3b28;
+  }
+
+  #display.summary .summary-value {
+    color: #1f170f;
+  }
+
+  #display.summary .summary-cell {
+    background: rgba(255, 252, 240, 0.7);
+    border-color: rgba(107, 83, 50, 0.3);
+  }
+
+  #display.summary .summary-medal {
+    color: #5c4b32;
+    border-color: rgba(107, 83, 50, 0.35);
+    background: rgba(255, 252, 240, 0.55);
+  }
+
+  #display.summary .summary-medal.earned {
+    color: #5c3a00;
+    background: rgba(226, 182, 72, 0.38);
+    border-color: #9e6f14;
+  }
+
+  #display.summary .summary-btn {
+    color: #241b11;
+    background: rgba(255, 250, 234, 0.88);
+    border-color: rgba(107, 83, 50, 0.45);
+  }
+
+  #display.summary .summary-btn.primary {
+    background: #8c2d19;
+    color: #fff8e7;
+    border-color: #5b1a0e;
+  }
+
+  #display.summary .wax-seal {
+    position: absolute;
+    top: -18px;
+    right: -14px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #b52d24 0%, #7c1611 64%, #4f0b08 100%);
+    border: 2px solid #440906;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 190, 160, 0.25), inset 0 -3px 6px rgba(35, 4, 2, 0.55);
+    pointer-events: none;
+    transform: rotate(-10deg);
+  }
+
+  #display.summary .wax-seal::after {
+    content: '\2715';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 210, 185, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: bold;
+    color: rgba(255, 224, 198, 0.78);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.65);
+  }
+
+  #display.summary.victory {
+    top: max(18px, env(safe-area-inset-top, 18px));
+    transform: translate(-50%, 0);
+    background: linear-gradient(180deg, rgba(247, 239, 218, 0.92) 0%, rgba(235, 222, 190, 0.9) 100%);
+    color: #241b11;
+    border: 2px solid #6b5332;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(140, 112, 70, 0.16);
+    padding: 14px 18px;
+    max-width: min(92vw, 480px);
+    max-height: 48vh;
+    overflow-y: auto;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  #display.summary.victory .wax-seal {
+    top: 8px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle at 35% 32%, #e6b54a 0%, #b5661d 32%, #8c1f1a 72%, #59110d 100%);
+    border-color: #c99733;
+    box-shadow: 0 3px 9px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 238, 175, 0.45), inset 0 -2px 5px rgba(48, 8, 6, 0.5);
+  }
+
+  #display.summary.victory .wax-seal::after {
+    content: '\2605';
+    border-color: rgba(255, 234, 155, 0.55);
+    color: #ffe89a;
+    font-size: 16px;
   }
 
   #display.banner {
@@ -1122,6 +1224,46 @@
     box-shadow: 0 0 26px rgba(242, 200, 75, 0.9);
   }
 
+  #fire-button .fire-ring {
+    position: absolute;
+    inset: -5px;
+    width: calc(100% + 10px);
+    height: calc(100% + 10px);
+    pointer-events: none;
+    transform: rotate(-90deg);
+    overflow: visible;
+  }
+
+  #fire-button .fire-ring-track {
+    fill: none;
+    stroke: rgba(20, 14, 10, 0.48);
+    stroke-width: 4;
+  }
+
+  #fire-button .fire-ring-progress {
+    fill: none;
+    stroke: #ffbe3b;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 219.91;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 80ms linear, stroke 120ms ease;
+  }
+
+  #fire-button .fire-ring-progress.overheated {
+    stroke: #ff595e;
+    animation: fireRingPulse 460ms ease-in-out infinite alternate;
+  }
+
+  #fire-button.roar-mode .fire-ring {
+    display: none;
+  }
+
+  @keyframes fireRingPulse {
+    from { opacity: 0.48; }
+    to { opacity: 1; }
+  }
+
   #controls-hint {
     position: fixed;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
@@ -1246,8 +1388,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bar-fill, .bookmark, #controls-hint, #fire-button {
+    .bar-fill, .bookmark, #controls-hint, #fire-button, #fire-button .fire-ring-progress {
       transition: none !important;
+      animation: none !important;
     }
   }
 </style>
@@ -1318,7 +1461,7 @@
     </div>
   </div>
 
-  <button type="button" id="fire-button" aria-label="Hold to breathe fire" aria-pressed="false">FIRE</button>
+  <button type="button" id="fire-button" aria-label="Hold to breathe fire" aria-pressed="false"><svg class="fire-ring" viewBox="0 0 76 76" aria-hidden="true"><circle class="fire-ring-track" cx="38" cy="38" r="35"></circle><circle id="fire-ring-progress" class="fire-ring-progress" cx="38" cy="38" r="35"></circle></svg><span id="fire-button-label">FIRE</span></button>
   <div id="controls-hint">Arrows / WASD: Turn &amp; Dive/Climb &bull; Space: Fire &bull; P: Pause &bull; R: Restart &bull; M: Mute</div>
 
 <script>
@@ -1336,8 +1479,13 @@
     INFANTRY: 5,
     CAVALRY: 6,
     CIVILIAN: 7,
-    SHIP: 8
+    SHIP: 8,
+    BARREL: 9
   };
+
+  var BARREL_FUSE_MS = 400;
+  var BARREL_CHAIN_DELAY_MS = 160;
+  var BARREL_BLAST_RADIUS = 115;
 
   var MODE = {
     NOT_STARTED: 0,
@@ -1744,23 +1892,17 @@
       mood: 'storm',
       enemyFaction: 'british',
       epigraph: '\u201CWe fight, get beat, rise, and fight again.\u201D<span class="epigraph-attr">&mdash;Gen. Nathanael Greene, 1780</span>',
-      blurb: 'Spring gales sweep Charleston Neck as Clinton\'s siege batteries tighten the noose. Brave the storm and silence every British siege cannon.<br>&mdash;Gen. Benjamin Lincoln, Continental Army',
-      mapType: 'hill',
-      objective: 'cannons',
-      banner: 'Objective: silence all 28 siege cannons',
-      targetLabel: 'Cannons',
-      width: 2100,
-      height: 2100,
-      wagons: 6,
-      cannonsPerWagon: 4,
-      extraCannons: 4,
-      infPerWagon: 12,
-      cavPerWagon: 2,
-      extraCav: 3,
-      roamingInf: 66,
-      allyCount: 34,
+      blurb: 'Spring gales lash Charleston Harbor as Clinton\'s coastal batteries and blockading frigates tighten the noose. Brave the storm, silence all 16 siege cannons, and sink the 2 British warships.<br>&mdash;Gen. Benjamin Lincoln, Continental Army',
+      mapType: 'charleston',
+      isCoastal: true,
+      shoreStyle: 'charleston',
+      objective: 'cannons_ships',
+      banner: 'Objective: silence 16 coastal cannons & sink 2 frigates',
+      targetLabel: 'Guns & Ships',
+      width: 1850,
+      height: 1850,
+      allyCount: 24,
       cooldownScale: 0.88,
-      minWagonSpacing: 260,
       enemyDragons: 2
     },
     {
@@ -1999,7 +2141,12 @@
     fireFilter: null,
     muted: false,
     initialized: false,
-    lastPlay: { burn: 0, cannon: 0, broadside: 0, musket: 0, graze: 0, scatter: 0, pickup: 0, dragonRoar: 0 },
+    lastPlay: {
+      burn: 0, cannon: 0, broadside: 0, musket: 0, graze: 0, scatter: 0, pickup: 0, dragonRoar: 0,
+      ffBell: 0, vipDistress: 0, dragonScreech: 0, defectionChime: 0, thunder: 0, yorktownSalute: 0
+    },
+    heartbeatTimer: 0,
+    heartbeatBeat: 0,
 
     _ready: function (needsNoise, key, cooldownMs) {
       if (this.muted || !this.ctx || this.ctx.state !== 'running') return false;
@@ -2010,6 +2157,49 @@
         this.lastPlay[key] = nowMs;
       }
       return true;
+    },
+
+    calcPan: function (wx, wy, meX, meY, camCos, camSin) {
+      if (typeof wx !== 'number' || typeof wy !== 'number' ||
+          typeof meX !== 'number' || typeof meY !== 'number') {
+        return 0;
+      }
+      var cosA = typeof camCos === 'number' ? camCos : 1;
+      var sinA = typeof camSin === 'number' ? camSin : 0;
+      var dx = wx - meX;
+      var dy = wy - meY;
+      var right = cosA * dx - sinA * dy;
+      return Utils.clamp(right / 340, -0.9, 0.9);
+    },
+
+    _routePanned: function (sourceNode, wx, wy, meX, meY, camCos, camSin) {
+      if (!sourceNode || !this.masterGain) return null;
+      if (this.ctx && typeof this.ctx.createStereoPanner === 'function' &&
+          typeof wx === 'number' && typeof wy === 'number' &&
+          typeof meX === 'number' && typeof meY === 'number') {
+        try {
+          var panner = this.ctx.createStereoPanner();
+          panner.pan.value = this.calcPan(wx, wy, meX, meY, camCos, camSin);
+          sourceNode.connect(panner);
+          panner.connect(this.masterGain);
+          return panner;
+        } catch (_err) {}
+      }
+      sourceNode.connect(this.masterGain);
+      return null;
+    },
+
+    _createPanNode: function (pan) {
+      if (!this.ctx || typeof this.ctx.createStereoPanner !== 'function') return null;
+      if (typeof pan !== 'number' || Math.abs(pan) < 0.02) return null;
+      try {
+        var panner = this.ctx.createStereoPanner();
+        panner.pan.value = Utils.clamp(pan, -0.9, 0.9);
+        panner.connect(this.masterGain);
+        return panner;
+      } catch (_err) {
+        return null;
+      }
     },
 
     disconnectOnEnd: function (node, deps) {
@@ -2040,7 +2230,7 @@
       return { filter: filt, gain: gain };
     },
 
-    _noise: function (t, fType, fStart, fEnd, fDur, q, peak, atk, dur, offsetMax, buf) {
+    _noise: function (t, fType, fStart, fEnd, fDur, q, peak, atk, dur, offsetMax, buf, pan) {
       var buffer = buf || this.noiseBuffer;
       if (!buffer || peak <= 0.001) return;
       var src = this.ctx.createBufferSource();
@@ -2056,13 +2246,15 @@
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       src.connect(filt);
       filt.connect(g);
-      g.connect(this.masterGain);
-      this.disconnectOnEnd(src, [filt, g]);
+      var panner = this._createPanNode(pan);
+      var deps = panner ? [filt, g, panner] : [filt, g];
+      g.connect(panner || this.masterGain);
+      this.disconnectOnEnd(src, deps);
       var maxStart = Math.max(0, Math.min(offsetMax || 0, buffer.duration - dur - 0.03));
       src.start(t, maxStart > 0 ? Math.random() * maxStart : 0, dur + 0.02);
     },
 
-    _filteredTone: function (t, type, fStart, fEnd, fDur, filtType, filtFreq, filtQ, peak, atk, dur) {
+    _filteredTone: function (t, type, fStart, fEnd, fDur, filtType, filtFreq, filtQ, peak, atk, dur, pan) {
       if (peak <= 0.001) return null;
       var osc = this.ctx.createOscillator();
       osc.type = type;
@@ -2078,14 +2270,18 @@
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       osc.connect(filt);
       filt.connect(g);
-      g.connect(this.masterGain);
-      this.disconnectOnEnd(osc, [filt, g]);
+      var panner = this._createPanNode(pan);
+      var deps = panner ? [filt, g, panner] : [filt, g];
+      g.connect(panner || this.masterGain);
+      this.disconnectOnEnd(osc, deps);
       osc.start(t);
       osc.stop(t + dur + 0.03);
       return osc;
     },
 
     _zeroAmbient: function () {
+      this.heartbeatTimer = 0;
+      this.heartbeatBeat = 0;
       if (!this.ctx || !this.windGain || !this.fireGain) return;
       var now = this.ctx.currentTime;
       this.windGain.gain.cancelScheduledValues(now);
@@ -2302,19 +2498,19 @@
       } catch (_err) {}
     },
 
-    playCannon: function (dist) {
+    playCannon: function (dist, pan) {
       if (!this._ready(true, 'cannon', 90)) return;
       try {
         var atten = typeof dist === 'number' ? Utils.clamp(1 - dist / 580, 0.08, 1) : 0.7;
         var now = this.ctx.currentTime;
         // Black-powder crack
-        this._noise(now, 'bandpass', 1400, 420, 0.065, 0.9, 0.36 * atten, 0.002, 0.075, 0.6);
+        this._noise(now, 'bandpass', 1400, 420, 0.065, 0.9, 0.36 * atten, 0.002, 0.075, 0.6, null, pan);
         // Body roar
-        this._noise(now, 'lowpass', 620 * atten + 160, 95, 0.46, null, 0.38 * atten, 0.005, 0.48, 0.4, this.lowNoiseBuffer);
+        this._noise(now, 'lowpass', 620 * atten + 160, 95, 0.46, null, 0.38 * atten, 0.005, 0.48, 0.4, this.lowNoiseBuffer, pan);
         // Quiet short sub punch
-        this._filteredTone(now, 'sine', 78, 32, 0.2, 'lowpass', 160, 0.7, 0.18 * atten, 0.004, 0.22);
+        this._filteredTone(now, 'sine', 78, 32, 0.2, 'lowpass', 160, 0.7, 0.18 * atten, 0.004, 0.22, pan);
         // Delayed rolling echo
-        this._noise(now + 0.16, 'lowpass', 260, 85, 0.62, null, 0.11 * atten, 0.05, 0.68, 0.3, this.lowNoiseBuffer);
+        this._noise(now + 0.16, 'lowpass', 260, 85, 0.62, null, 0.11 * atten, 0.05, 0.68, 0.3, this.lowNoiseBuffer, pan);
       } catch (_err) {}
     },
 
@@ -2333,7 +2529,7 @@
       } catch (_err) {}
     },
 
-    playBroadside: function (dist) {
+    playBroadside: function (dist, pan) {
       if (!this._ready(true, 'broadside', 180)) return;
       try {
         var atten = typeof dist === 'number' ? Utils.clamp(1 - dist / 640, 0.12, 1) : 0.85;
@@ -2341,24 +2537,24 @@
         var count = 4 + (Math.random() < 0.5 ? 1 : 0);
         for (var i = 0; i < count; i++) {
           var t = now + i * 0.065 + Math.random() * 0.045;
-          this._noise(t, 'bandpass', 1250 + Math.random() * 450, 380, 0.058, 0.95, 0.26 * atten, 0.002, 0.065, 0.6);
-          this._noise(t, 'lowpass', 480 * atten + 140, 90, 0.32, null, 0.28 * atten, 0.005, 0.34, 0.4, this.lowNoiseBuffer);
-          this._filteredTone(t, 'sine', 82 - i * 4, 30, 0.17, 'lowpass', 150, 0.7, 0.13 * atten, 0.004, 0.18);
+          this._noise(t, 'bandpass', 1250 + Math.random() * 450, 380, 0.058, 0.95, 0.26 * atten, 0.002, 0.065, 0.6, null, pan);
+          this._noise(t, 'lowpass', 480 * atten + 140, 90, 0.32, null, 0.28 * atten, 0.005, 0.34, 0.4, this.lowNoiseBuffer, pan);
+          this._filteredTone(t, 'sine', 82 - i * 4, 30, 0.17, 'lowpass', 150, 0.7, 0.13 * atten, 0.004, 0.18, pan);
         }
         // Shared rolling hull/water echo tail
-        this._noise(now + 0.18, 'lowpass', 240, 75, 0.82, null, 0.16 * atten, 0.08, 0.88, 0.3, this.lowNoiseBuffer);
+        this._noise(now + 0.18, 'lowpass', 240, 75, 0.82, null, 0.16 * atten, 0.08, 0.88, 0.3, this.lowNoiseBuffer, pan);
       } catch (_err) {}
     },
 
-    playMusket: function (dist) {
+    playMusket: function (dist, pan) {
       if (!this._ready(true, 'musket', 60)) return;
       try {
         var atten = typeof dist === 'number' ? Utils.clamp(1 - dist / (Renderer.lookDistance || LOOK_DISTANCE), 0.06, 0.85) : 0.5;
         var now = this.ctx.currentTime;
         // Crisp dry flintlock crack
-        this._noise(now, 'highpass', 1800 + Math.random() * 500, null, 0, null, 0.22 * atten, 0.001, 0.038, 0.8);
+        this._noise(now, 'highpass', 1800 + Math.random() * 500, null, 0, null, 0.22 * atten, 0.001, 0.038, 0.8, null, pan);
         // Powder bark
-        this._noise(now + 0.004, 'bandpass', 950 + Math.random() * 350, null, 0, 1.1, 0.18 * atten, 0.002, 0.11, 0.8);
+        this._noise(now + 0.004, 'bandpass', 950 + Math.random() * 350, null, 0, 1.1, 0.18 * atten, 0.002, 0.11, 0.8, null, pan);
       } catch (_err) {}
     },
 
@@ -2478,6 +2674,148 @@
         this._filteredTone(now + 0.08, 'triangle', 293.66, 293.66, 0.45, 'lowpass', 1400, 0.8, 0.085, 0.04, 0.5);
         this._filteredTone(now + 0.14, 'triangle', 440.0, 440.0, 0.42, 'lowpass', 1600, 0.8, 0.075, 0.04, 0.48);
       } catch (_err) {}
+    },
+
+    playFriendlyFireBell: function (pan) {
+      if (!this._ready(false, 'ffBell', 260)) return;
+      try {
+        var now = this.ctx.currentTime;
+        // Discordant bronze warning bell (minor-second / tritone partials)
+        this._filteredTone(now, 'triangle', 466.16, 458.0, 0.52, 'bandpass', 920, 1.8, 0.13, 0.004, 0.56, pan);
+        this._filteredTone(now, 'sine', 659.25, 646.0, 0.44, 'lowpass', 1800, 0.9, 0.08, 0.004, 0.48, pan);
+        this._filteredTone(now, 'square', 932.33, 910.0, 0.24, 'bandpass', 1100, 2.2, 0.04, 0.003, 0.28, pan);
+      } catch (_err) {}
+    },
+
+    playVipDistress: function (pan) {
+      if (!this._ready(false, 'vipDistress', 1500)) return;
+      try {
+        var now = this.ctx.currentTime;
+        // Low brass horn warning (descending solemn fifth)
+        this._filteredTone(now, 'sawtooth', 196.0, 192.0, 0.28, 'lowpass', 620, 1.4, 0.10, 0.04, 0.30, pan);
+        this._filteredTone(now + 0.20, 'sawtooth', 146.83, 141.0, 0.46, 'lowpass', 520, 1.5, 0.11, 0.04, 0.48, pan);
+      } catch (_err) {}
+    },
+
+    playDragonScreech: function (pan, dist) {
+      if (!this._ready(true, 'dragonScreech', 450)) return;
+      try {
+        var atten = typeof dist === 'number' ? Utils.clamp(1 - dist / 680, 0.16, 1) : 0.8;
+        var now = this.ctx.currentTime;
+        // FM-swept bandpass screech on wyvern inhale telegraph
+        var carrier = this.ctx.createOscillator();
+        carrier.type = 'sawtooth';
+        carrier.frequency.setValueAtTime(520, now);
+        carrier.frequency.exponentialRampToValueAtTime(1120, now + 0.16);
+        carrier.frequency.exponentialRampToValueAtTime(640, now + 0.38);
+
+        var mod = this.ctx.createOscillator();
+        mod.type = 'sine';
+        mod.frequency.setValueAtTime(42, now);
+        var modGain = this.ctx.createGain();
+        modGain.gain.setValueAtTime(140, now);
+        modGain.gain.exponentialRampToValueAtTime(30, now + 0.38);
+        mod.connect(modGain);
+        modGain.connect(carrier.frequency);
+
+        var filt = this.ctx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.setValueAtTime(980, now);
+        filt.frequency.exponentialRampToValueAtTime(1850, now + 0.18);
+        filt.frequency.exponentialRampToValueAtTime(760, now + 0.38);
+        filt.Q.value = 2.4;
+
+        var g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11 * atten, now + 0.045);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.40);
+
+        carrier.connect(filt);
+        filt.connect(g);
+        var panner = this._createPanNode(pan);
+        var deps = panner ? [mod, modGain, filt, g, panner] : [mod, modGain, filt, g];
+        g.connect(panner || this.masterGain);
+        this.disconnectOnEnd(carrier, deps);
+
+        mod.start(now);
+        carrier.start(now);
+        mod.stop(now + 0.42);
+        carrier.stop(now + 0.42);
+
+        // Airy throat inhale hiss
+        this._noise(now, 'bandpass', 720, 1480, 0.32, 1.5, 0.065 * atten, 0.04, 0.34, 0.4, null, pan);
+      } catch (_err) {}
+    },
+
+    playDefectionChime: function () {
+      if (!this._ready(false, 'defectionChime', 400)) return;
+      try {
+        var now = this.ctx.currentTime;
+        // Noble brass/bell triad resolve (D4 -> F#4 -> A4 -> D5)
+        var freqs = [293.66, 369.99, 440.0, 587.33];
+        for (var i = 0; i < freqs.length; i++) {
+          var t = now + i * 0.11;
+          this._filteredTone(t, 'triangle', freqs[i], null, 0, 'lowpass', 1700, 0.85, 0.085, 0.025, 0.62 - i * 0.06);
+          this._filteredTone(t, 'sawtooth', freqs[i], null, 0, 'lowpass', 880, 1.2, 0.032, 0.03, 0.52 - i * 0.05);
+        }
+      } catch (_err) {}
+    },
+
+    playThunder: function (dist) {
+      if (!this._ready(true, 'thunder', 1200)) return;
+      try {
+        var atten = typeof dist === 'number' ? Utils.clamp(1 - dist, 0.25, 1) : 0.72;
+        var now = this.ctx.currentTime;
+        // Distant crack + long rolling low-pass rumble
+        this._noise(now, 'bandpass', 620, 140, 0.24, 0.7, 0.12 * atten, 0.015, 0.28, 0.4, this.lowNoiseBuffer);
+        this._noise(now + 0.08, 'lowpass', 240, 68, 1.25, null, 0.22 * atten, 0.12, 1.38, 0.1, this.lowNoiseBuffer);
+        this._filteredTone(now + 0.10, 'sine', 62, 34, 0.85, 'lowpass', 110, 0.7, 0.08 * atten, 0.08, 0.92);
+      } catch (_err) {}
+    },
+
+    playYorktownSalute: function () {
+      if (!this._ready(true, 'yorktownSalute', 800)) return;
+      try {
+        var now = this.ctx.currentTime;
+        // Celebratory fife arpeggio (D5-F#5-A5-D6)
+        var fifeNotes = [587.33, 739.99, 880.0, 1174.66];
+        for (var i = 0; i < fifeNotes.length; i++) {
+          var ft = now + i * 0.13;
+          this._filteredTone(ft, 'triangle', fifeNotes[i], null, 0, 'lowpass', 2500, 0.7, 0.095, 0.015, i === 3 ? 0.65 : 0.16);
+        }
+        // Snare roll flutter
+        for (var s = 0; s < 5; s++) {
+          this._noise(now + s * 0.075, 'bandpass', 2200, 1200, 0.03, 1.4, 0.06, 0.002, 0.045, 0.6);
+        }
+        // Distant three-gun celebratory salute
+        for (var c = 0; c < 3; c++) {
+          var ct = now + 0.18 + c * 0.42;
+          this._noise(ct, 'lowpass', 360, 75, 0.65, null, 0.15, 0.01, 0.68, 0.25, this.lowNoiseBuffer, (c - 1) * 0.45);
+          this._filteredTone(ct, 'sine', 74, 30, 0.28, 'lowpass', 140, 0.7, 0.09, 0.008, 0.30, (c - 1) * 0.45);
+        }
+      } catch (_err) {}
+    },
+
+    updateHeartbeat: function (active, dt) {
+      if (!active || this.muted || !this.ctx || this.ctx.state !== 'running') {
+        this.heartbeatTimer = 0;
+        this.heartbeatBeat = 0;
+        return;
+      }
+      this.heartbeatTimer -= (dt || 0);
+      if (this.heartbeatTimer <= 0) {
+        try {
+          var now = this.ctx.currentTime;
+          var isLub = (this.heartbeatBeat % 2 === 0);
+          var f0 = isLub ? 68 : 56;
+          var peak = isLub ? 0.105 : 0.072;
+          this._filteredTone(now, 'sine', f0, 34, 0.14, 'lowpass', 120, 0.8, peak, 0.012, 0.16);
+          this.heartbeatTimer = isLub ? 210 : 690;
+          this.heartbeatBeat = (this.heartbeatBeat + 1) % 2;
+        } catch (_err) {
+          this.heartbeatTimer = 500;
+        }
+      }
     },
 
     playVictory: function () {
@@ -2690,9 +3028,11 @@
       }
     },
 
-    spawnExplosion: function (x, y, count) {
+    spawnExplosion: function (x, y, count, noScorch) {
       var n = count || 16;
-      this.spawnScorch(x, y, 22 + Math.random() * 10);
+      if (!noScorch) {
+        this.spawnScorch(x, y, 22 + Math.random() * 10);
+      }
       for (var i = 0; i < n; i++) {
         var ang = Math.random() * Math.PI * 2;
         var spd = 0.04 + Math.random() * 0.16;
@@ -3069,6 +3409,7 @@
     this.isSkirmish = false;
     this.hitFlash = 0;
     this.skirmishCooldown = 0;
+    this.vipSkirmishCooldown = 0;
     this.burned = Boolean(burned);
     this.cooldown = typeof cooldown === 'number' ? cooldown : 0.0;
     this.v = 0.0;
@@ -3082,6 +3423,7 @@
       this.da = 0.002;
       this.guardingDistance = 200;
       this.skirmishCooldown = 2200 + Math.random() * 2600;
+      this.vipSkirmishCooldown = 3000 + Math.random() * 2800;
       if (cooldown === undefined) {
         this.cooldown = 400 + Math.random() * COOLDOWNS.CAVALRY;
       }
@@ -3091,6 +3433,7 @@
       this.guardingDistance = 100;
       this.coatVariant = Math.random() < 0.5 ? 0 : 1;
       this.skirmishCooldown = 2000 + Math.random() * 2400;
+      this.vipSkirmishCooldown = 2800 + Math.random() * 2600;
       if (cooldown === undefined) {
         this.cooldown = 500 + Math.random() * COOLDOWNS.INFANTRY;
       }
@@ -3099,9 +3442,19 @@
       this.da = 0.0025;
       this.guardingDistance = 100;
       this.intimidated = false;
+      this.scatterTimer = 0;
+    } else if (type === ENTITY.BARREL) {
+      this.v = 0;
+      this.da = 0;
+      this.hp = 1;
+      this.radius = 11;
+      this.ignited = false;
+      this.fuseTimer = 0;
+      this.maxFuse = BARREL_FUSE_MS;
     } else if (type === ENTITY.CANNON) {
       this.da = 0.0002;
       this.telegraphTimer = 0.0;
+      this.vipSkirmishCooldown = 3800 + Math.random() * 2600;
       if (cooldown === undefined) {
         this.cooldown = 1000 + Math.random() * COOLDOWNS.CANNON;
       }
@@ -3166,7 +3519,8 @@
     this.fire_energy = 1.0;        // 1 = full charge, 0 = empty
     this.base_fire_drain_rate = 1 / 1400; // full breath ~1.4s
     this.fire_drain_rate = this.base_fire_drain_rate;
-    this.fire_recharge_rate = 1 / 1800; // recharge ~1.8s
+    this.base_fire_recharge_rate = 1 / 1800; // recharge ~1.8s
+    this.fire_recharge_rate = this.base_fire_recharge_rate;
     this.fire_overheated = false;
     this.sulfurTimer = 0.0;        // ms remaining for +50% flame capacity
     this.saltpeterTimer = 0.0;     // ms remaining for +50% flame reach
@@ -3483,10 +3837,19 @@
     // Level 7 (Saratoga): interactive autumn pine canopy groves
     this.pineGroves = [];
 
-    // Level 8 (Setauket By Night): Anna's clothesline hint & headland signal bonfires
+    // Level 3 (Boston Siege): Dorchester Heights banner & live defection beat
+    this.dorchesterBanner = null;
+    this.defectionDone = false;
+
+    // Level 8 (Setauket By Night): Anna's clothesline hint, headland signal bonfires & Roe's Cove waypoint
     this.signalBonfires = [];
     this.signalClotheslineTriggered = false;
     this.signalHintTimer = 0;
+    this.strongSignalRead = false;
+    this.roeCove = null;
+
+    // Level 10 (Yorktown): 3-phase siege tracker (auto-advances on out-of-order clears)
+    this.yorktownPhase = 1;
 
     this.shorePad = 500;
     this.shoreStep = 22;
@@ -3510,7 +3873,7 @@
       return false;
     };
     this.is_goal = function (obj) {
-      return !obj.isAlly && !obj.burned && obj.type !== ENTITY.BULLET && obj.type !== ENTITY.CANNONBALL;
+      return !obj.isAlly && !obj.burned && obj.type !== ENTITY.BULLET && obj.type !== ENTITY.CANNONBALL && obj.type !== ENTITY.BARREL;
     };
 
     // Build level content from config
@@ -3518,6 +3881,8 @@
       this.initCivilians(cfg);
     } else if (cfg.mapType === 'setauket') {
       this.initSetauket(cfg);
+    } else if (cfg.mapType === 'charleston') {
+      this.initCharleston(cfg);
     } else if (cfg.mapType === 'yorktown') {
       this.initYorktown(cfg);
     } else {
@@ -3526,6 +3891,11 @@
 
     if (cfg.enemyDragons && cfg.enemyDragons > 0) {
       this.initEnemyDragons(cfg.enemyDragons);
+    }
+
+    // Exploding black-powder barrels on Levels 2-10 (0 on L0; L1 uses remote's powderKegs domino chains)
+    if (this.levelIndex >= 2 && this.levelIndex <= 10) {
+      this.initBarrels(cfg);
     }
 
     if (this.isCoastal) {
@@ -3747,12 +4117,21 @@
         burnCooldown: 0,
         fireSize: 0,
         fireTimer: 0,
+        inhaleTimer: 0,
         fireCooldown: 1800 + Math.floor(Math.random() * 1000),
         firePuffTimer: 0,
+        dormant: (this.levelIndex === 10),
         patrolX: anchor.x,
         patrolY: anchor.y,
         patrolAngle: patrolAngle,
         flapCycle: Math.random() * 32,
+        torsoX: startX,
+        torsoY: startY,
+        dying: false,
+        dyingTimer: 0,
+        dyingSmokeTimer: 0,
+        spiralDir: (di % 2 === 0 ? 1 : -1),
+        slayAwarded: false,
         dead: false
       });
     }
@@ -3819,7 +4198,7 @@
     var burned = 0;
     for (var i = 0; i < this.objects.length; i++) {
       var o = this.objects[i];
-      if (o.type === ENTITY.BULLET || o.type === ENTITY.CANNONBALL) continue;
+      if (o.type === ENTITY.BULLET || o.type === ENTITY.CANNONBALL || o.type === ENTITY.BARREL) continue;
       if (this.is_goal(o) || (o.burned && this.goalMatchesType(o))) {
         total++;
         if (o.burned) burned++;
@@ -3876,6 +4255,16 @@
       var gowanusBay = -258 * gauss(0.78, 0.076);
       var bRipple = Math.sin(y * 0.0042 + 0.6) * 26 + Math.sin(y * 0.0102 - 0.5) * 13;
       return bBase + heightsBluff + gowanusBay + bRipple;
+    }
+
+    if (this.shoreStyle === 'charleston') {
+      // Charleston Neck & Battery peninsula jutting into Charleston Harbor
+      var cBase = w * 0.56;
+      var cooperNeck = -120 * gauss(0.18, 0.09);
+      var batteryPoint = 155 * gauss(0.52, 0.13);
+      var ashleyCove = -195 * gauss(0.84, 0.085);
+      var cRipple = Math.sin(y * 0.0044 + 0.9) * 26 + Math.sin(y * 0.0106 - 0.6) * 12;
+      return cBase + cooperNeck + batteryPoint + ashleyCove + cRipple;
     }
 
     // Proportional organic curved coastline (~58% of map width)
@@ -4019,6 +4408,8 @@
       obj.hp = 3;
       obj.maxHp = 3;
       obj.hitFlash = 0;
+      obj.burnTickCd = 0;
+      obj.ffCounted = false;
       obj.skirmishCooldown = 1400 + Math.random() * 2000;
       this.allies_total += 1;
       this.allies_alive += 1;
@@ -4030,7 +4421,7 @@
       obj.cooldown *= this.cooldownScale;
     }
     this.objects.push(obj);
-    if (!obj.isAlly && type !== ENTITY.BULLET && type !== ENTITY.CANNONBALL) {
+    if (!obj.isAlly && type !== ENTITY.BULLET && type !== ENTITY.CANNONBALL && type !== ENTITY.BARREL) {
       this.enemy_count += 1;
     }
     if (!obj.isAlly) {
@@ -4531,11 +4922,18 @@
     }
   };
 
-  GameMap.prototype.placeOnHills = function (count, minSpacing, coastal) {
+  GameMap.prototype.placeOnHills = function (count, minSpacing, coastal, exclude) {
     var placed = [];
     var h = 0;
     var margin = 100;
     var spacingSq = minSpacing * minSpacing;
+    var exSq = (exclude && typeof exclude.r === 'number') ? exclude.r * exclude.r : 0;
+    var isExcluded = function (x, y) {
+      if (!exclude || exSq <= 0) return false;
+      var ex = x - exclude.x;
+      var ey = y - exclude.y;
+      return (ex * ex + ey * ey) < exSq;
+    };
     var isCoastal = Boolean(coastal || this.isCoastal);
     for (var k = 0; k < count; k++) {
       var wx = 0;
@@ -4545,7 +4943,8 @@
         var candidate = this.hills[h++];
         var maxX = isCoastal ? (this.shoreX(candidate.y) - 185) : (this.width - margin);
         if (candidate.x < margin || candidate.x > maxX ||
-            candidate.y < margin || candidate.y > this.height - margin) {
+            candidate.y < margin || candidate.y > this.height - margin ||
+            isExcluded(candidate.x, candidate.y)) {
           continue;
         }
         var ok = true;
@@ -4565,10 +4964,15 @@
         }
       }
       if (!found) {
-        for (var tries = 0; tries < 60; tries++) {
+        var bestTx = margin;
+        var bestTy = margin;
+        for (var tries = 0; tries < 120; tries++) {
           var ty = margin + Math.random() * (this.height - margin * 2);
           var txMax = isCoastal ? Math.max(margin + 20, this.shoreX(ty) - 185) : (this.width - margin);
           var tx = margin + Math.random() * (txMax - margin);
+          if (isExcluded(tx, ty)) continue;
+          bestTx = tx;
+          bestTy = ty;
           var ok2 = true;
           for (var pj = 0; pj < placed.length; pj++) {
             var ddx = placed[pj].x - tx;
@@ -4578,12 +4982,10 @@
               break;
             }
           }
-          if (ok2 || tries === 59) {
-            wx = tx;
-            wy = ty;
-            break;
-          }
+          if (ok2) break;
         }
+        wx = bestTx;
+        wy = bestTy;
       }
       placed.push({ x: wx, y: wy });
     }
@@ -4764,9 +5166,22 @@
     var cavPerWagon = cfg.cavPerWagon || 0;
     var minSpacing = cfg.minWagonSpacing || 220;
     var placedWagons = [];
+    var hqExclude = null;
+    var saratogaHqX = 210;
+    var saratogaHqY = this.height - 210;
+    if (this.levelIndex === 7) {
+      var hillSumY = 0;
+      for (var hi = 0; hi < this.hills.length; hi++) {
+        hillSumY += this.hills[hi].y;
+      }
+      var avgHillY = this.hills.length > 0 ? (hillSumY / this.hills.length) : (this.height * 0.5);
+      saratogaHqX = 210;
+      saratogaHqY = (avgHillY >= this.height * 0.5) ? 210 : (this.height - 210);
+      hqExclude = { x: saratogaHqX, y: saratogaHqY, r: 620 };
+    }
 
     if (wagonCount > 0) {
-      var sites = this.placeOnHills(wagonCount, minSpacing, coastal);
+      var sites = this.placeOnHills(wagonCount, minSpacing, coastal, hqExclude);
       for (var k = 0; k < sites.length; k++) {
         var wx = sites[k].x;
         var wy = sites[k].y;
@@ -4858,7 +5273,7 @@
       if (this.levelIndex === 2 && cfg.objective === 'cannons' && cfg.standaloneCannons === 8) {
         this.initOxTrains(placedWagons);
       } else {
-        var cSites = this.placeOnHills(cfg.standaloneCannons, 180, coastal);
+        var cSites = this.placeOnHills(cfg.standaloneCannons, 180, coastal, hqExclude);
         for (var sc = 0; sc < cSites.length; sc++) {
           var cannon = this.spawnUnit(ENTITY.CANNON, cSites[sc].x, cSites[sc].y, Math.random() * Math.PI * 2, null);
           placedWagons.push(cannon);
@@ -4923,59 +5338,8 @@
         lossSubtitle: 'The Continental retreat boat was sunk on the East River.'
       };
     } else if (this.levelIndex === 7) {
-      var bestHqX = 290;
-      var bestHqY = this.height * 0.50;
-      var bestAllyDistSq = Infinity;
-      var bestFallbackClearSq = -1;
-      var fallbackX = bestHqX;
-      var fallbackY = bestHqY;
-      var bestMinClearSq = Infinity;
-      var minTargetClearSq = 320 * 320;
-      var minHardClearSq = CANNON_RANGE * CANNON_RANGE;
-      var bestHardAllyDistSq = Infinity;
-      var hardHqX = bestHqX;
-      var hardHqY = bestHqY;
-
-      for (var gx = 120; gx <= 560; gx += 50) {
-        for (var gy = Math.round(this.height * 0.20); gy <= Math.round(this.height * 0.80); gy += 50) {
-          var minEDistSq = this.minEnemyDistSq(gx, gy);
-          if (minEDistSq > bestFallbackClearSq) {
-            bestFallbackClearSq = minEDistSq;
-            fallbackX = gx;
-            fallbackY = gy;
-          }
-          if (minEDistSq < minHardClearSq) continue;
-          var nearAllySq = Infinity;
-          for (var ai = 0; ai < this.objects.length; ai++) {
-            var ao = this.objects[ai];
-            if (!ao.active || !ao.isAlly || ao.burned) continue;
-            var adx = gx - ao.x;
-            var ady = gy - ao.y;
-            var adSq = adx * adx + ady * ady;
-            if (adSq < nearAllySq) nearAllySq = adSq;
-          }
-          if (nearAllySq < bestHardAllyDistSq) {
-            bestHardAllyDistSq = nearAllySq;
-            hardHqX = gx;
-            hardHqY = gy;
-          }
-          if (minEDistSq >= minTargetClearSq && nearAllySq < bestAllyDistSq) {
-            bestAllyDistSq = nearAllySq;
-            bestMinClearSq = minEDistSq;
-            bestHqX = gx;
-            bestHqY = gy;
-          }
-        }
-      }
-      if (!isFinite(bestAllyDistSq)) {
-        if (isFinite(bestHardAllyDistSq)) {
-          bestHqX = hardHqX;
-          bestHqY = hardHqY;
-        } else {
-          bestHqX = fallbackX;
-          bestHqY = fallbackY;
-        }
-      }
+      var bestHqX = Utils.clamp(saratogaHqX, 110, this.width - 110);
+      var bestHqY = Utils.clamp(saratogaHqY, 110, this.height - 110);
 
       this.vipEscort = {
         kind: 'hq_tent',
@@ -5067,6 +5431,17 @@
     // Level 7 (Saratoga): interactive autumn pine canopy groves & firebreaks
     if (this.levelIndex === 7 || (cfg.stream === 'creek' && cfg.mood === 'autumn')) {
       this.initPineGroves(cfg);
+    }
+
+    // Level 3 (Boston Siege): Dorchester Heights defection banner landmark
+    if (this.levelIndex === 3) {
+      this.dorchesterBanner = {
+        x: this.width * 0.34,
+        y: this.height * 0.36,
+        radius: 75,
+        label: 'Dorchester Heights'
+      };
+      this.defectionDone = false;
     }
   };
 
@@ -5315,6 +5690,13 @@
     ];
     this.signalClotheslineTriggered = false;
     this.signalHintTimer = 0;
+    this.strongSignalRead = false;
+    var coveY = this.height * 0.68;
+    this.roeCove = {
+      x: this.shoreX(coveY) + 85, // strictly east of Brewster's shoreX + 75 clamp
+      y: coveY,
+      radius: 95
+    };
 
     // 6 British patrol wagons/camps along the Setauket coastal road (8 inf each = 48)
     var roadYs = [250, 560, 1210, 1520];
@@ -5340,22 +5722,208 @@
     }
   };
 
+  GameMap.prototype.initCharleston = function (cfg) {
+    this.isCoastal = true;
+    this.generateHills({ coastal: true, pad: 220, attempts: 165 });
+    var campAnchors = [];
+
+    // 4 coastal storm batteries (4 cannons each = 16 cannons total; wagons are scenery/supply, not objectives)
+    var batteryYs = [290, 710, 1140, 1550];
+    for (var bi = 0; bi < batteryYs.length; bi++) {
+      var by = batteryYs[bi];
+      var bx = this.shoreX(by) - 185 - (bi % 2) * 40;
+      campAnchors.push(this.spawnCoastalEncampment(bx, by, [-0.72, -0.24, 0.24, 0.72], 10, 2));
+    }
+
+    // Continental defenders inland of Charleston Battery
+    var allyCount = (cfg && typeof cfg.allyCount === 'number') ? cfg.allyCount : 24;
+    if (allyCount > 0) {
+      this.spawnAllies(allyCount, campAnchors, { coastal: true });
+    }
+
+    // Roaming British infantry squads on land
+    var chAllyTargets = [];
+    for (var cai = 0; cai < this.objects.length; cai++) {
+      if (this.objects[cai].isAlly && !this.objects[cai].burned) {
+        chAllyTargets.push(this.objects[cai]);
+      }
+    }
+    var chSquads = this.spawnRoamingSquads(44, { coastal: true, coastalPad: 155, targetSize: 8, faceTargets: chAllyTargets });
+    this.initEscortOxCannons(chSquads, { coastal: true });
+
+    // 2 blockading British frigates offshore in Charleston Harbor (16 cannons + 2 ships = 18 goals!)
+    var chShipConfigs = [
+      { y: 520, offsetX: 340, ampX: 54, ampY: 185, speed: 0.00020, phase: 0.5 },
+      { y: 1320, offsetX: 430, ampX: 60, ampY: 185, speed: 0.00019, phase: 3.3 }
+    ];
+    for (var csi = 0; csi < chShipConfigs.length; csi++) {
+      this.spawnPatrolShip(chShipConfigs[csi], csi);
+    }
+  };
+
+  GameMap.prototype.isYorktownPhaseCleared = function (phase) {
+    for (var i = 0; i < this.objects.length; i++) {
+      var o = this.objects[i];
+      if (!o || o.isAlly || o.burned || o.isEscortCannon) continue;
+      if (o.yorktownPhase !== phase) continue;
+      if (o.type === ENTITY.WAGON || o.type === ENTITY.CANNON || o.type === ENTITY.SHIP) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  GameMap.prototype.initBarrels = function () {
+    // 0 barrels on Level 0 (Boston Mobs) and Level 1 (Lexington & Concord uses remote's powderKegs domino chains)
+    if (this.levelIndex < 2 || this.levelIndex > 10) return;
+
+    var spawnX = this.width * 0.5;
+    var spawnY = this.height * 0.55;
+    var minSafeDistSq = 195 * 195;
+    var targetClusters = (this.width >= 1800) ? 3 : 2;
+    var placedCenters = [];
+    var totalBarrels = 0;
+    var maxBarrels = 10;
+
+    // Collect safe candidate anchors from enemy wagons/cannons/clusters
+    var candidates = [];
+    for (var i = 0; i < this.objects.length; i++) {
+      var o = this.objects[i];
+      if (!o || o.isAlly || o.isEscortCannon || o.isSled) continue;
+      if (o.type === ENTITY.WAGON || o.type === ENTITY.CANNON) {
+        candidates.push({ x: o.x, y: o.y });
+      }
+    }
+    // Deterministic fallback grid if few static anchors exist (e.g. Level 2)
+    if (candidates.length < targetClusters) {
+      candidates.push(
+        { x: this.width * 0.28, y: this.height * 0.30 },
+        { x: this.width * 0.72, y: this.height * 0.32 },
+        { x: this.width * 0.30, y: this.height * 0.72 }
+      );
+    }
+
+    var isSafeSpot = function (mapSelf, bx, by) {
+      if (bx < 75 || bx > mapSelf.width - 75 || by < 75 || by > mapSelf.height - 75) return false;
+      if (mapSelf.isCoastal && bx >= mapSelf.shoreX(by) - 60) return false;
+      var sdx = bx - spawnX;
+      var sdy = by - spawnY;
+      if (sdx * sdx + sdy * sdy < minSafeDistSq) return false;
+      if (mapSelf.vipEscort) {
+        var vdx = bx - mapSelf.vipEscort.x;
+        var vdy = by - mapSelf.vipEscort.y;
+        if (vdx * vdx + vdy * vdy < minSafeDistSq) return false;
+      }
+      if (mapSelf.pineGroves && mapSelf.pineGroves.length > 0) {
+        for (var gi = 0; gi < mapSelf.pineGroves.length; gi++) {
+          var g = mapSelf.pineGroves[gi];
+          var gdx = bx - g.x;
+          var gdy = by - g.y;
+          var gClear = (g.radius || 55) + 42;
+          if (gdx * gdx + gdy * gdy < gClear * gClear) return false;
+        }
+      }
+      for (var ai = 0; ai < mapSelf.objects.length; ai++) {
+        var ao = mapSelf.objects[ai];
+        if (!ao || !ao.isAlly) continue;
+        var adx = bx - ao.x;
+        var ady = by - ao.y;
+        if (adx * adx + ady * ady < minSafeDistSq) return false;
+      }
+      if (mapSelf.escortOxCannons && mapSelf.escortOxCannons.length > 0) {
+        for (var ei = 0; ei < mapSelf.escortOxCannons.length; ei++) {
+          var eo = mapSelf.escortOxCannons[ei];
+          if (!eo || eo.burned) continue;
+          var edx = bx - eo.x;
+          var edy = by - eo.y;
+          if (edx * edx + edy * edy < minSafeDistSq) return false;
+        }
+      }
+      if (mapSelf.oxTrains && mapSelf.oxTrains.length > 0) {
+        for (var ti = 0; ti < mapSelf.oxTrains.length; ti++) {
+          var tr = mapSelf.oxTrains[ti];
+          if (!tr || !tr.sleds) continue;
+          for (var si = 0; si < tr.sleds.length; si++) {
+            var sl = tr.sleds[si];
+            if (!sl || sl.burned) continue;
+            var tdx = bx - sl.x;
+            var tdy = by - sl.y;
+            if (tdx * tdx + tdy * tdy < minSafeDistSq) return false;
+          }
+        }
+      }
+      return true;
+    };
+
+    var maxAttempts = candidates.length * 8 + 24;
+    for (var att = 0; att < maxAttempts && placedCenters.length < targetClusters && totalBarrels < maxBarrels; att++) {
+      var anchor = candidates[att % candidates.length];
+      var ang = (att * 1.37) % (Math.PI * 2);
+      var dist = 54 + (att % 4) * 28;
+      var cx = anchor.x + Math.cos(ang) * dist;
+      var cy = anchor.y + Math.sin(ang) * dist;
+
+      // Ensure clusters stay spaced apart
+      var tooClose = false;
+      for (var pi = 0; pi < placedCenters.length; pi++) {
+        var pdx = cx - placedCenters[pi].x;
+        var pdy = cy - placedCenters[pi].y;
+        if (pdx * pdx + pdy * pdy < 260 * 260) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (tooClose) continue;
+
+      var clusterSize = Math.min(maxBarrels - totalBarrels, (placedCenters.length % 2 === 0) ? 3 : 2);
+      var clusterCoords = [];
+      for (var bi = 0; bi < clusterSize; bi++) {
+        var bAng = ang + bi * ((Math.PI * 2) / clusterSize) + 0.3;
+        var bx = cx + Math.cos(bAng) * 22;
+        var by = cy + Math.sin(bAng) * 22;
+        if (isSafeSpot(this, bx, by)) {
+          clusterCoords.push({ x: bx, y: by });
+        }
+      }
+      if (clusterCoords.length >= 2) {
+        for (var ci = 0; ci < clusterCoords.length; ci++) {
+          this.spawnUnit(ENTITY.BARREL, clusterCoords[ci].x, clusterCoords[ci].y, 0, null, false);
+          totalBarrels++;
+        }
+        placedCenters.push({ x: cx, y: cy });
+      }
+    }
+  };
+
   GameMap.prototype.initYorktown = function (cfg) {
     this.isCoastal = true;
     this.generateHills({ coastal: true, pad: 220, attempts: 180 });
     var campAnchors = [];
 
-    // 5 coastal siege redoubts overlooking the York River (4 cannons & 18 inf each = 20 cannons, 90 inf)
+    // 5 coastal siege redoubts overlooking the York River (Phase 1: 5 wagons + 20 cannons = 25 goals)
     var redoubtYs = [290, 680, 1100, 1520, 1900];
+    var p1Start = this.objects.length;
     for (var ri = 0; ri < redoubtYs.length; ri++) {
       var ry = redoubtYs[ri];
       var rx = this.shoreX(ry) - 190 - (ri % 2) * 35;
       campAnchors.push(this.spawnCoastalEncampment(rx, ry, [-0.72, -0.24, 0.24, 0.72], 18, 2));
     }
+    for (var p1i = p1Start; p1i < this.objects.length; p1i++) {
+      if (this.objects[p1i].type === ENTITY.WAGON || this.objects[p1i].type === ENTITY.CANNON) {
+        this.objects[p1i].yorktownPhase = 1;
+      }
+    }
 
-    // 2 inland supply depots (4 cannons & 18 inf each = 8 cannons, 36 inf; total 126 camp inf)
+    // 2 inland supply depots (Phase 2: 2 wagons + 8 cannons = 10 goals)
+    var p2Start = this.objects.length;
     campAnchors.push(this.spawnCoastalEncampment(520, 660, [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5], 18, 3));
     campAnchors.push(this.spawnCoastalEncampment(580, 1540, [0.3, Math.PI * 0.7, Math.PI * 1.3, Math.PI * 1.7], 18, 3));
+    for (var p2i = p2Start; p2i < this.objects.length; p2i++) {
+      if (this.objects[p2i].type === ENTITY.WAGON || this.objects[p2i].type === ENTITY.CANNON) {
+        this.objects[p2i].yorktownPhase = 2;
+      }
+    }
+    this.yorktownPhase = 1;
 
     // Allied Continental siege lines well west of the York River shoreline (48 field allies)
     var allyCount = (cfg && typeof cfg.allyCount === 'number') ? cfg.allyCount : 0;
@@ -5363,23 +5931,10 @@
       this.spawnAllies(allyCount, campAnchors, { coastal: true });
     }
 
-    // Gen. George Washington's Command Tent behind Continental siege lines (x < shoreX(y) - 440)
+    // Gen. George Washington's Command Tent in the rear SW inland corner (strictly west of shoreX(y) - 440)
     // Placed BEFORE roaming squads so roaming squads know where the HQ is and keep clear.
-    var wHqY = this.height * 0.50;
-    var wHqX = Utils.clamp(250, 140, Math.max(140, this.shoreX(wHqY) - 480));
-    var bestWY = wHqY;
-    var bestWX = wHqX;
-    var bestWClearSq = -1;
-    for (var wyTry = Math.round(this.height * 0.36); wyTry <= Math.round(this.height * 0.64); wyTry += 40) {
-      var wxMax = Math.max(140, this.shoreX(wyTry) - 440);
-      var wxTry = Utils.clamp(250, 140, wxMax);
-      var minEnemySq = this.minEnemyDistSq(wxTry, wyTry);
-      if (minEnemySq > bestWClearSq) {
-        bestWClearSq = minEnemySq;
-        bestWX = wxTry;
-        bestWY = wyTry;
-      }
-    }
+    var bestWY = this.height - 210;
+    var bestWX = Math.min(210, this.shoreX(bestWY) - 440);
     this.vipEscort = {
       kind: 'washington_hq',
       x: bestWX,
@@ -5471,7 +6026,8 @@
       { y: 1950, offsetX: 510, ampX: 54, ampY: 150, speed: 0.00021, phase: 0.9 }
     ];
     for (var si = 0; si < shipConfigs.length; si++) {
-      this.spawnPatrolShip(shipConfigs[si], si);
+      var ytShip = this.spawnPatrolShip(shipConfigs[si], si);
+      ytShip.yorktownPhase = 3;
     }
 
     // 2 allied French frigates blockading the outer Chesapeake flank (excluded from targets_total/ship_count)
@@ -6451,6 +7007,8 @@
     lastHeatPct: -1,
     lastAltPct: -1,
     lastOverheated: null,
+    lastFireRingOffset: null,
+    lastFireRingOverheated: null,
     onTitleScreen: true,
     onPlayingOrPaused: false,
     tiltCanRequest: false,
@@ -6481,7 +7039,9 @@
         pauseLevelsBtn: 'pause-levels-btn', pauseDifficultyBtn: 'pause-difficulty-btn',
         pauseCameraBtn: 'pause-camera-btn', pauseCameraDesc: 'pause-camera-desc',
         pauseRecalibrateBtn: 'pause-recalibrate-btn', pauseDisableTiltBtn: 'pause-disable-tilt-btn',
-        pauseMenuBtn: 'pause-menu-btn', fireButton: 'fire-button', fpsReadout: 'fps-readout',
+        pauseMenuBtn: 'pause-menu-btn', fireButton: 'fire-button',
+        fireButtonLabel: 'fire-button-label', fireRingProgress: 'fire-ring-progress',
+        fpsReadout: 'fps-readout',
         sensorStatus: 'sensor-status', controlsHint: 'controls-hint',
         levelSelectOverlay: 'level-select-overlay', levelSelectGrid: 'level-select-grid',
         levelSelectBackBtn: 'level-select-back-btn'
@@ -6676,10 +7236,11 @@
     display: function (html, durationMs, color, styleClass) {
       var self = this;
       this.clearDisplayTimer();
-      if (styleClass !== 'summary' && this.activeModal === this.displayBox) {
+      var isSummary = /^summary(\s|$)/.test(styleClass || '');
+      if (!isSummary && this.activeModal === this.displayBox) {
         this.closeModal(false);
       }
-      if (styleClass !== 'summary') {
+      if (!isSummary) {
         this.resetDisplayAria();
       }
       this.displayBox.className = 'visible ' + (styleClass || 'banner');
@@ -6939,7 +7500,7 @@
       var hasNext = Boolean(isWin && opts.hasNextLevel && !hasChoices);
       var showLevels = Boolean(opts.showLevelsButton);
       var heading = opts.heading || (isWin ? 'Victory!' : 'Defeat');
-      var headingColor = isWin ? '#f5d67b' : '#ff8787';
+      var headingColor = isWin ? '#8c2d19' : '#6e1913';
       var secs = Math.max(0, Math.floor((opts.timeMs || 0) / 1000));
       var mins = Math.floor(secs / 60);
       var rem = secs % 60;
@@ -6982,6 +7543,7 @@
       }
 
       var html =
+        '<div class="wax-seal" aria-hidden="true"></div>' +
         '<h1 id="display-title" style="color:' + headingColor + ';">' + heading + '</h1>' +
         subtitleHtml +
         epilogueHtml +
@@ -6998,7 +7560,7 @@
       this.displayBox.setAttribute('aria-modal', 'true');
       this.displayBox.setAttribute('aria-labelledby', 'display-title');
       this.displayBox.removeAttribute('aria-live');
-      this.display(html, 0, '#f6f0e1', 'summary');
+      this.display(html, 0, '#241b11', isWin ? 'summary victory' : 'summary');
       this.onTitleScreen = false;
       this.onPlayingOrPaused = false;
       this._setChrome(false, null, false, false, false, false);
@@ -7063,8 +7625,17 @@
       if (!this.fireButton) return;
       var roarMode = Boolean(fireDisabled);
       this.fireButton.classList.toggle('roar-mode', roarMode);
-      this.fireButton.textContent = roarMode ? 'ROAR' : 'FIRE';
+      if (this.fireButtonLabel) {
+        this.fireButtonLabel.textContent = roarMode ? 'ROAR' : 'FIRE';
+      } else {
+        this.fireButton.textContent = roarMode ? 'ROAR' : 'FIRE';
+      }
       this.fireButton.setAttribute('aria-label', roarMode ? 'Tap to roar and scatter crowds' : 'Hold to breathe fire');
+      if (roarMode && this.fireRingProgress) {
+        this.fireRingProgress.classList.remove('overheated');
+        this.lastFireRingOffset = null;
+        this.lastFireRingOverheated = null;
+      }
     },
 
     showPlayingUI: function (showTouchControls, fireDisabled) {
@@ -7122,6 +7693,17 @@
         this.heatFill.classList.toggle('overheated', overheated);
       }
 
+      if (this.fireRingProgress && !this.fireDisabled) {
+        var ringCirc = 219.91;
+        var ringOffset = Math.round((ringCirc * (1 - heatPct / 100)) * 10) / 10;
+        if (ringOffset !== this.lastFireRingOffset || overheated !== this.lastFireRingOverheated) {
+          this.lastFireRingOffset = ringOffset;
+          this.lastFireRingOverheated = overheated;
+          this.fireRingProgress.style.strokeDashoffset = String(ringOffset);
+          this.fireRingProgress.classList.toggle('overheated', overheated);
+        }
+      }
+
       var altPct = Math.round(Utils.clamp((typeof player.altitude === 'number' ? player.altitude : 0.38) * 100, 0, 100));
       if (this.altFill && altPct !== this.lastAltPct) {
         this.lastAltPct = altPct;
@@ -7135,7 +7717,7 @@
 
     updateStats: function (game) {
       if (!game.map) return;
-      var comboHtml = game.combo >= 2 ? '<span class="stat-combo">&times;' + game.combo + '</span>' : '';
+      var comboHtml = game.combo >= 2 ? '<span class="stat-combo">&times;' + Math.min(game.combo, 8) + '</span>' : '';
       var ffHtml = game.friendlyFireCount > 0
         ? '<span class="stat-ff" aria-label="Friendly fire strikes ' + game.friendlyFireCount + ' of ' + game.maxFriendlyFire + '">FF ' + game.friendlyFireCount + '/' + game.maxFriendlyFire + '</span>'
         : '';
@@ -7291,6 +7873,8 @@
     weatherItems: [],
     titleEmbers: [],
     lightningAlpha: 0,
+    lightningBolt: null,
+    lightningBoltTimer: 0,
     nextLightningMs: 5500,
     cameraMode: 'comfort',
     camA: 0,
@@ -7555,7 +8139,7 @@
 
       for (var i = 0; i < dragons.length; i++) {
         var d = dragons[i];
-        if (!d || d.dead) continue;
+        if (!d || d.dead || d.dormant) continue;
 
         var dx = Utils.lerp(d.oldx, d.x, alpha);
         var dy = Utils.lerp(d.oldy, d.y, alpha);
@@ -7587,16 +8171,42 @@
 
         // Flame cone + articulated Royal Crimson dragon body
         ctx.save();
+        if (d.dying) {
+          ctx.globalAlpha = Utils.clamp((d.dyingTimer || 0) / 360, 0.25, 1);
+        }
         ctx.translate(dx, dy);
         ctx.rotate(dAngle);
         if (d.fireSize > 10) {
-          this.drawFlames(ctx, d.fireSize, mood.isNight);
+          this.drawEnemyFlames(ctx, d.fireSize, mood.isNight);
         }
         this.drawDragon(ctx, flapPhase, hurtFlash, bankRatio, false, mood.isNight, mood.storm, enemyPalette);
+        // Glowing crimson/sulfur throat ember telegraph during inhaleTimer (400ms before breath)
+        if (d.inhaleTimer > 0 && !d.dying) {
+          var inhaleProg = Utils.clamp(1 - d.inhaleTimer / 400, 0, 1);
+          var pulse = REDUCED_MOTION ? 0.85 : (0.72 + Math.sin(this.animTime * 0.04) * 0.22);
+          var emberR = 5.5 + inhaleProg * 6.5;
+          ctx.save();
+          ctx.globalAlpha = (0.45 + inhaleProg * 0.45) * pulse;
+          ctx.fillStyle = '#a61e22';
+          ctx.beginPath();
+          ctx.arc(0, -14, emberR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = (0.65 + inhaleProg * 0.35) * pulse;
+          ctx.fillStyle = '#f08c00';
+          ctx.beginPath();
+          ctx.arc(0, -14, emberR * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.9 * pulse;
+          ctx.fillStyle = '#fff099';
+          ctx.beginPath();
+          ctx.arc(0, -14, emberR * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
         ctx.restore();
 
         // Tiny screen-upright crimson HP bar sliver underneath only when damaged
-        if (d.hp < d.maxHp) {
+        if (!d.dying && d.hp < d.maxHp) {
           var hpRatio = Utils.clamp(d.hp / d.maxHp, 0, 1);
           var barW = 28;
           var barH = 3.5;
@@ -7995,6 +8605,53 @@
       ctx.globalAlpha = 1;
     },
 
+    drawEnemyFlames: function (ctx, fireSize, isNight) {
+      if (fireSize <= 10) return;
+      var tipY = -9 - fireSize * 0.84;
+      var midY = -9 - fireSize * 0.42;
+      var outerHalfW = fireSize * 0.56;
+      var innerHalfW = fireSize * 0.28;
+      var flick1 = REDUCED_MOTION ? 0 : Math.sin(this.animTime * 0.031) * fireSize * 0.08;
+      var flick2 = REDUCED_MOTION ? 0 : Math.cos(this.animTime * 0.041) * fireSize * 0.06;
+      if (isNight && this.glowSprites) {
+        this.drawGlow(ctx, this.glowSprites.warm, 0, midY, fireSize * 1.18, 0.36);
+      }
+
+      // Outer deep crimson plume
+      ctx.globalAlpha = 0.56;
+      ctx.fillStyle = '#a61e22';
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.quadraticCurveTo(outerHalfW * 0.92, midY - fireSize * 0.06, outerHalfW * 0.72 + flick1 * 0.6, tipY + fireSize * 0.14);
+      ctx.quadraticCurveTo(outerHalfW * 0.34, tipY + fireSize * 0.04, flick2, tipY - fireSize * 0.08);
+      ctx.quadraticCurveTo(-outerHalfW * 0.34, tipY + fireSize * 0.06, -outerHalfW * 0.72 + flick1 * 0.6, tipY + fireSize * 0.16);
+      ctx.quadraticCurveTo(-outerHalfW * 0.92, midY - fireSize * 0.06, 0, -9);
+      ctx.closePath();
+      ctx.fill();
+
+      // Middle sulfur-amber lobe
+      ctx.globalAlpha = 0.72;
+      ctx.fillStyle = '#f08c00';
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.quadraticCurveTo(outerHalfW * 0.58, midY, outerHalfW * 0.38 - flick2 * 0.5, tipY + fireSize * 0.18);
+      ctx.quadraticCurveTo(flick1 * 0.5, tipY + fireSize * 0.04, -outerHalfW * 0.38 - flick2 * 0.5, tipY + fireSize * 0.18);
+      ctx.quadraticCurveTo(-outerHalfW * 0.58, midY, 0, -9);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pale gold hot core
+      ctx.globalAlpha = 0.86;
+      ctx.fillStyle = '#fff099';
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.quadraticCurveTo(innerHalfW * 0.95, midY + fireSize * 0.08, flick2 * 0.3, tipY + fireSize * 0.28);
+      ctx.quadraticCurveTo(-innerHalfW * 0.95, midY + fireSize * 0.08, 0, -9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    },
+
     drawMapObject: function (ctx, o, alpha, mood, isGoal, enemyFaction) {
       var isNight = Boolean(mood && mood.isNight);
       var isPatriot = (enemyFaction === 'patriot');
@@ -8236,6 +8893,67 @@
           if (this.glowSprites) {
             this.drawGlow(ctx, this.glowSprites.telegraph, 0, -27, 18 + cRatio * 6, cAlpha);
           }
+        }
+      } else if (o.type === ENTITY.BARREL) {
+        if (o.burned) return;
+        ctx.translate(ox, oy);
+        var br = o.radius || 11;
+        // Expanding fuse ring when ignited
+        if (o.ignited) {
+          var fuseFrac = 1 - Utils.clamp((o.fuseTimer || 0) / (o.maxFuse || BARREL_FUSE_MS), 0, 1);
+          var ringR = br + 4 + fuseFrac * (BARREL_BLAST_RADIUS * 0.42);
+          ctx.strokeStyle = 'rgba(255, 118, 36, ' + (0.9 - fuseFrac * 0.45).toFixed(3) + ')';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+          var bPulse = REDUCED_MOTION ? 0.6 : (0.5 + 0.5 * Math.sin(this.animTime * 0.045));
+          ctx.fillStyle = 'rgba(255, 140, 42, ' + (0.28 + bPulse * 0.3).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(0, 0, br + 6 + bPulse * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Drop shadow
+        ctx.fillStyle = 'rgba(18, 12, 6, 0.30)';
+        ctx.beginPath();
+        ctx.ellipse(2.5, 3.2, br + 0.6, br - 1.0, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Oak keg body
+        ctx.fillStyle = '#7c4b23';
+        ctx.strokeStyle = '#331c0a';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Inner wood stave highlight
+        ctx.fillStyle = '#9c6434';
+        ctx.beginPath();
+        ctx.arc(-1, -1, br - 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        // Crimson warning band
+        ctx.strokeStyle = '#9e1c18';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, br - 1.4, 0, Math.PI * 2);
+        ctx.stroke();
+        // Powder diamond silhouette
+        ctx.fillStyle = o.ignited ? '#ffec99' : '#d92f22';
+        ctx.strokeStyle = '#360c08';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(0, -4.8);
+        ctx.lineTo(4.4, 0);
+        ctx.lineTo(0, 4.8);
+        ctx.lineTo(-4.4, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        if (o.ignited) {
+          ctx.fillStyle = '#fff3bf';
+          ctx.beginPath();
+          ctx.arc(2, -5.5, 2.4, 0, Math.PI * 2);
+          ctx.fill();
         }
       } else if (o.type === ENTITY.WAGON) {
         ctx.translate(ox, oy);
@@ -9902,17 +10620,66 @@
         ctx.fillRect(0, 0, this.cssW, this.cssH);
       }
 
-      // Occasional soft distant lightning beneath dragon/text (capped at 0.15 alpha)
-      if (mood.storm && !REDUCED_MOTION && map.state === MAP_STATE.PLAYING) {
+      // Occasional storm lightning silhouette synced to thunder audio; bright flash gated by !REDUCED_MOTION
+      if (mood.storm && map.state === MAP_STATE.PLAYING) {
         this.nextLightningMs -= dt;
         if (this.nextLightningMs <= 0) {
-          this.lightningAlpha = 0.15;
+          this.lightningAlpha = REDUCED_MOTION ? 0 : 0.15;
+          this.lightningBoltTimer = 260;
+          var bx = this.cssW * (0.14 + Math.random() * 0.72);
+          var pts = [{ x: bx, y: 0 }];
+          var segs = 6;
+          var curX = bx;
+          var curY = 0;
+          var stepY = (this.cssH * 0.62) / segs;
+          for (var li = 1; li <= segs; li++) {
+            curX += (Math.random() - 0.5) * 44;
+            curY += stepY;
+            pts.push({ x: curX, y: curY });
+          }
+          var forkIdx = 2 + Math.floor(Math.random() * 2);
+          var forkBase = pts[Math.min(forkIdx, pts.length - 1)];
+          var forkDir = Math.random() < 0.5 ? -1 : 1;
+          var forkPts = [
+            { x: forkBase.x, y: forkBase.y },
+            { x: forkBase.x + forkDir * (20 + Math.random() * 18), y: forkBase.y + stepY * 0.9 },
+            { x: forkBase.x + forkDir * (38 + Math.random() * 24), y: forkBase.y + stepY * 1.75 }
+          ];
+          this.lightningBolt = { main: pts, fork: forkPts };
           this.nextLightningMs = 6000 + Math.random() * 8000;
+          if (typeof Sound !== 'undefined' && Sound.playThunder) {
+            Sound.playThunder(0.25 + Math.random() * 0.45);
+          }
         }
-        if (this.lightningAlpha > 0) {
+        if (this.lightningBoltTimer > 0 && this.lightningBolt) {
+          var boltFade = Utils.clamp(this.lightningBoltTimer / 260, 0, 1);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(225, 236, 255, ' + ((REDUCED_MOTION ? 0.24 : 0.52) * boltFade).toFixed(3) + ')';
+          ctx.lineWidth = REDUCED_MOTION ? 1.4 : 2.1;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(this.lightningBolt.main[0].x, this.lightningBolt.main[0].y);
+          for (var lm = 1; lm < this.lightningBolt.main.length; lm++) {
+            ctx.lineTo(this.lightningBolt.main[lm].x, this.lightningBolt.main[lm].y);
+          }
+          ctx.stroke();
+          ctx.lineWidth = REDUCED_MOTION ? 0.9 : 1.3;
+          ctx.beginPath();
+          ctx.moveTo(this.lightningBolt.fork[0].x, this.lightningBolt.fork[0].y);
+          for (var lf = 1; lf < this.lightningBolt.fork.length; lf++) {
+            ctx.lineTo(this.lightningBolt.fork[lf].x, this.lightningBolt.fork[lf].y);
+          }
+          ctx.stroke();
+          ctx.restore();
+          this.lightningBoltTimer = Math.max(0, this.lightningBoltTimer - dt);
+        }
+        if (!REDUCED_MOTION && this.lightningAlpha > 0) {
           ctx.fillStyle = 'rgba(220, 232, 255, ' + Math.min(0.15, this.lightningAlpha).toFixed(3) + ')';
           ctx.fillRect(0, 0, this.cssW, this.cssH);
           this.lightningAlpha = Math.max(0, this.lightningAlpha - dt * 0.0012);
+        } else if (REDUCED_MOTION) {
+          this.lightningAlpha = 0;
         }
       }
     },
@@ -10811,6 +11578,71 @@
       // Pulsing colonial-gold compass chevron with distance label (attack objective)
       this.drawGoalArrow(ctx, meX, meY, camA, game.nearest_goal, alpha);
 
+      // L3 (Boston Siege): Pulsing Dorchester Heights Banner landmark & subtle compass chevron
+      if (map.dorchesterBanner && !map.defectionDone) {
+        var db = map.dorchesterBanner;
+        var dbPulse = REDUCED_MOTION ? 0.65 : (0.5 + 0.5 * Math.sin(this.animTime * 0.006));
+        ctx.save();
+        ctx.strokeStyle = 'rgba(247, 227, 161, ' + (0.45 + dbPulse * 0.45).toFixed(3) + ')';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(db.x, db.y, db.radius * (0.86 + dbPulse * 0.14), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(247, 227, 161, ' + (0.08 + dbPulse * 0.08).toFixed(3) + ')';
+        ctx.fill();
+        // Banner pole & pennant
+        ctx.strokeStyle = '#5c3b1e';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(db.x, db.y + 18);
+        ctx.lineTo(db.x, db.y - 24);
+        ctx.stroke();
+        ctx.fillStyle = '#d9b44a';
+        ctx.beginPath();
+        ctx.moveTo(db.x, db.y - 24);
+        ctx.lineTo(db.x + 22, db.y - 16);
+        ctx.lineTo(db.x, db.y - 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        this.drawGoalArrow(ctx, meX, meY, camA, db, alpha, {
+          leftColor: '#ffe066',
+          rightColor: '#7a5916',
+          textColor: '#fff4cc',
+          radius: 82,
+          minDist: 110,
+          label: 'DH'
+        });
+      }
+
+      // L8 (Setauket By Night): Offshore Roe's Cove extraction beacon for Brewster
+      if (map.roeCove) {
+        var rc = map.roeCove;
+        var rcWatchCleared = (map.wagon_count + map.ship_count > 0) &&
+                             (map.wagons_burned_count + map.ships_sunk_count >= map.wagon_count + map.ship_count);
+        var rcActive = Boolean(rcWatchCleared || map.strongSignalRead);
+        if (rcActive) {
+          var rcPulse = REDUCED_MOTION ? 0.65 : (0.5 + 0.5 * Math.sin(this.animTime * 0.005));
+          ctx.save();
+          ctx.strokeStyle = 'rgba(110, 224, 147, ' + (0.42 + rcPulse * 0.42).toFixed(3) + ')';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([7, 6]);
+          ctx.beginPath();
+          ctx.arc(rc.x, rc.y, rc.radius * (0.92 + rcPulse * 0.08), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+          this.drawGoalArrow(ctx, meX, meY, camA, rc, alpha, {
+            leftColor: '#74c0fc',
+            rightColor: '#1b4f72',
+            textColor: '#d0ebff',
+            radius: 84,
+            minDist: 120,
+            label: 'COVE'
+          });
+        }
+      }
+
       // Emerald compass chevron pointing to key defense objective (VIP / Brewster)
       var defendTarget = null;
       if (map.vipEscort && !map.vipEscort.destroyed) {
@@ -10834,13 +11666,14 @@
         });
       }
 
-      // Compact crimson/bone off-screen chevron for nearest living enemy dragon within aggro range (<= 580px)
+      // Compact crimson/bone off-screen chevron for nearest living, non-dying, non-dormant enemy dragon within 750px
       if (map.enemyDragons && map.enemyDragons.length > 0) {
         var nearestDragon = null;
-        var nearestDragonDistSq = 580 * 580;
+        var nearestDragonDistSq = 750 * 750;
         for (var di = 0; di < map.enemyDragons.length; di++) {
           var ed = map.enemyDragons[di];
-          if (!ed || ed.dead) continue;
+          if (!ed || ed.dead || ed.dying) continue;
+          if (ed.dormant) continue;
           var edx = ed.x - meX;
           var edy = ed.y - meY;
           var edSq = edx * edx + edy * edy;
@@ -10858,7 +11691,7 @@
             minDist: 120,
             hideDist: true,
             label: '!',
-            alert: nearestDragon.fireTimer > 0
+            alert: nearestDragon.fireTimer > 0 || nearestDragon.inhaleTimer > 0
           });
         }
       }
@@ -11661,7 +12494,10 @@
               var st = game.map.state;
               var isEnd = (st === MAP_STATE.DEFEAT || st === MAP_STATE.VICTORY ||
                            st === MAP_STATE.DEFEAT_LAST_FRAME || st === MAP_STATE.VICTORY_LAST_FRAME);
-              if (st === MAP_STATE.PLAYING) {
+              if (st === MAP_STATE.VICTORY_LAST_FRAME ||
+                  (st === MAP_STATE.VICTORY && !game.victoryCardShown)) {
+                // Ignore R during the delayed victory free-flight beat
+              } else if (st === MAP_STATE.PLAYING) {
                 var nowR = Utils.now();
                 if (nowR - self.lastRestartPromptMs <= 2500) {
                   self.lastRestartPromptMs = 0;
@@ -11699,6 +12535,7 @@
               game.triggerRoar();
             } else if (code === KEYS.ENTER &&
                        game.map && game.map.state === MAP_STATE.VICTORY &&
+                       game.victoryCardShown &&
                        game.mode === MODE.CAMPAIGN &&
                        game.level < LEVELS.length - 1 &&
                        !HUD.activeChoicePending &&
@@ -12052,7 +12889,10 @@
       var joySpeed = this.joystick.active ? -this.joystick.ny : 0;
 
       // 3. Tilt sensor (used when active and neither keyboard nor joystick overrides)
-      var tilt = this.readTiltAxes();
+      var kbActive = (kbTurn !== 0 || kbSpeed !== 0);
+      var tilt = (!kbActive && !this.joystick.active && this.tiltActive)
+        ? this.readTiltAxes()
+        : { turn: 0, speed: 0 };
 
       // Unified dragon-perspective controls across all camera modes (Comfort, Classic, North-Up)
       var turnInput = kbTurn !== 0 ? kbTurn : (this.joystick.active ? joyTurn : tilt.turn);
@@ -12130,6 +12970,8 @@
   /* =========================================================================
    * 11. GAME
    * ========================================================================= */
+  var VICTORY_CARD_DELAY_MS = 750;
+
   function Game() {
     this.mode = MODE.NOT_STARTED;
     this.level = -1;
@@ -12159,6 +13001,9 @@
     this.shakeIntensity = 0;
     this.hitFlashAlpha = 0;
     this.hitstopTimer = 0;
+    this.victoryCardTimer = 0;
+    this.victoryCardShown = false;
+    this.pendingVictorySummary = null;
     this.needsRedraw = false;
 
     // Fixed-timestep rAF loop state
@@ -12212,10 +13057,27 @@
       map.win_condition = function () {
         var total = map.wagon_count + map.ship_count;
         var done = map.wagons_burned_count + map.ships_sunk_count;
-        return total > 0 && done >= total;
+        var watchCleared = total > 0 && done >= total;
+        if (!watchCleared) return false;
+        if (map.roeCove && map.brewsterBoat && !map.brewsterBoat.sunk) {
+          var bdx = map.brewsterBoat.x - map.roeCove.x;
+          var bdy = map.brewsterBoat.y - map.roeCove.y;
+          return (bdx * bdx + bdy * bdy) <= (map.roeCove.radius * map.roeCove.radius);
+        }
+        return true;
       };
       map.is_goal = function (obj) {
         return !obj.isAlly && !obj.burned && (obj.type === ENTITY.WAGON || obj.type === ENTITY.SHIP);
+      };
+      map.countTargets();
+    } else if (objType === 'cannons_ships') {
+      map.win_condition = function () {
+        var total = map.cannon_count + map.ship_count;
+        var done = map.cannons_burned_count + map.ships_sunk_count;
+        return total > 0 && done >= total;
+      };
+      map.is_goal = function (obj) {
+        return !obj.isAlly && !obj.burned && !obj.isEscortCannon && (obj.type === ENTITY.CANNON || obj.type === ENTITY.SHIP);
       };
       map.countTargets();
     } else if (objType === 'yorktown') {
@@ -12264,6 +13126,9 @@
     if (this.me) {
       var baseDrain = (typeof this.me.base_fire_drain_rate === 'number') ? this.me.base_fire_drain_rate : (1 / 1400);
       this.me.fire_drain_rate = baseDrain * preset.drainMult;
+      var baseRecharge = (typeof this.me.base_fire_recharge_rate === 'number') ? this.me.base_fire_recharge_rate : (1 / 1800);
+      var isWinter = Boolean(this.map && this.map.levelConfig && this.map.levelConfig.mood === 'winter');
+      this.me.fire_recharge_rate = isWinter ? baseRecharge * 1.25 : baseRecharge;
     }
     if (typeof HUD !== 'undefined' && HUD.updateDifficultyButtons) {
       HUD.updateDifficultyButtons(this.difficulty);
@@ -12689,6 +13554,9 @@
     this.shakeIntensity = 0;
     this.hitFlashAlpha = 0;
     this.hitstopTimer = 0;
+    this.victoryCardTimer = 0;
+    this.victoryCardShown = false;
+    this.pendingVictorySummary = null;
     if (this.me) {
       this.me.sulfurTimer = 0;
       this.me.saltpeterTimer = 0;
@@ -12698,7 +13566,30 @@
     }
   };
 
+  Game.prototype.triggerBostonDefection = function (map) {
+    if (!map || map.levelIndex !== 3 || map.defectionDone) return false;
+    map.defectionDone = true;
+    if (typeof Sound.playDefectionChime === 'function') {
+      Sound.playDefectionChime();
+    }
+    HUD.display('Allegiance flipped! Drive the British from Boston!', 3400, '#ffe066', 'banner');
+    // Wake British patrols so they immediately respond
+    if (map.objects) {
+      for (var i = 0; i < map.objects.length; i++) {
+        var o = map.objects[i];
+        if (!o || o.isAlly || o.burned) continue;
+        if (o.type === ENTITY.INFANTRY || o.type === ENTITY.CAVALRY || o.type === ENTITY.CANNON) {
+          o.cooldown = Math.min(o.cooldown || 0, 500);
+        }
+      }
+    }
+    return true;
+  };
+
   Game.prototype.recordBurn = function (entityType, x, y) {
+    if (this.map && this.map.levelIndex === 3 && !this.map.defectionDone && entityType !== ENTITY.CIVILIAN) {
+      this.triggerBostonDefection(this.map);
+    }
     var pts = SCORES.INFANTRY;
     if (entityType === ENTITY.CIVILIAN) pts = SCORES.CIVILIAN;
     else if (entityType === ENTITY.CAVALRY) pts = SCORES.CAVALRY;
@@ -12714,7 +13605,7 @@
     Sound.playBurn(entityType, this.combo);
 
     if (typeof x === 'number' && typeof y === 'number') {
-      var label = '+' + earned + (this.combo >= 2 ? ' \u00d7' + this.combo : '');
+      var label = '+' + earned + (this.combo >= 2 ? ' \u00d7' + mult : '');
       var isMajor = (entityType === ENTITY.WAGON || entityType === ENTITY.CANNON || entityType === ENTITY.SHIP);
       Particles.spawnText(x, y - 14, label, isMajor ? '#ffe066' : '#f8f0d8', isMajor ? 1.18 : 0.96);
     }
@@ -12777,6 +13668,9 @@
     this.hitstopTimer = 0;
     this.shakeTimer = 0;
     this.hitFlashAlpha = 0;
+    this.victoryCardTimer = 0;
+    this.victoryCardShown = false;
+    this.pendingVictorySummary = null;
     Renderer.lightningAlpha = 0;
     Renderer.camInitialized = false;
     Renderer.smoothTurnZoom = 1;
@@ -12791,6 +13685,9 @@
 
   Game.prototype.restartLevel = function () {
     if (this.mode === MODE.NOT_STARTED) return;
+    this.victoryCardTimer = 0;
+    this.victoryCardShown = false;
+    this.pendingVictorySummary = null;
     if (this.mode === MODE.SINGLE_GAME) {
       this.resetStats();
     } else if (this.mode === MODE.CAMPAIGN) {
@@ -12801,6 +13698,9 @@
   };
 
   Game.prototype.nextLevel = function () {
+    this.victoryCardTimer = 0;
+    this.victoryCardShown = false;
+    this.pendingVictorySummary = null;
     if (this.mode === MODE.CAMPAIGN) {
       if (this.level === -1 || (this.map && this.map.state === MAP_STATE.VICTORY)) {
         this.level += 1;
@@ -12841,7 +13741,30 @@
     var cfg = this.map.levelConfig;
     var spawnX = this.map.isCoastal ? this.map.width * 0.42 : this.map.width * 0.5;
     var spawnY = this.map.isCoastal ? this.map.height * 0.5 : this.map.height * 0.55;
+    var spawnAngle = null;
+    if (this.map.levelIndex === 7 && this.map.vipEscort && this.map.vipEscort.kind === 'hq_tent') {
+      var sv = this.map.vipEscort;
+      var scx = this.map.width * 0.5;
+      var scy = this.map.height * 0.5;
+      var sdx = scx - sv.x;
+      var sdy = scy - sv.y;
+      var sLen = Math.hypot(sdx, sdy) || 1;
+      spawnX = sv.x + (sdx / sLen) * 165;
+      spawnY = sv.y + (sdy / sLen) * 165;
+      spawnAngle = Math.atan2(scx - spawnX, -(scy - spawnY));
+    } else if (this.map.levelIndex === 10 && this.map.vipEscort && this.map.vipEscort.kind === 'washington_hq') {
+      var yv = this.map.vipEscort;
+      spawnX = yv.x + Math.SQRT1_2 * 165;
+      spawnY = yv.y - Math.SQRT1_2 * 165;
+      spawnAngle = Math.PI * 0.25; // face NE toward the siege lines
+    }
     this.me = new Player(spawnX, spawnY);
+    if (spawnAngle !== null) {
+      this.me.a = spawnAngle;
+      this.me.olda = spawnAngle;
+      this.me.cos_neg_a = Math.cos(-spawnAngle);
+      this.me.sin_neg_a = Math.sin(-spawnAngle);
+    }
     this.applyDifficulty();
     this.nearest_goal = null;
     this.timeElapsed = 0;
@@ -12849,10 +13772,14 @@
     this.comboTimer = 0;
     this.friendlyFireCount = 0;
     this.friendlyFireCooldown = 0;
+    this.alertTimer = 0;
     this.shakeTimer = 0;
     this.shakeIntensity = 0;
     this.hitFlashAlpha = 0;
     this.hitstopTimer = 0;
+    this.victoryCardTimer = 0;
+    this.victoryCardShown = false;
+    this.pendingVictorySummary = null;
     this.lastFrameTime = 0;
     this.accumulator = 0;
     this.needsRedraw = true;
@@ -13012,12 +13939,16 @@
       map.signalHintTimer = Math.max(0, map.signalHintTimer - dt);
     }
 
-    // Anna's clothesline hint: trigger once when flying within 95px
-    if (map.strongClothesline && !map.signalClotheslineTriggered) {
+    // Anna's clothesline hint: trigger once when flying within 95px; strongSignalRead at 75px
+    if (map.strongClothesline) {
       var sc = map.strongClothesline;
       var scdx = me.x - sc.x;
       var scdy = me.y - sc.y;
-      if (scdx * scdx + scdy * scdy <= 95 * 95) {
+      var scDistSq = scdx * scdx + scdy * scdy;
+      if (!map.strongSignalRead && scDistSq <= 75 * 75) {
+        map.strongSignalRead = true;
+      }
+      if (!map.signalClotheslineTriggered && scDistSq <= 95 * 95) {
         map.signalClotheslineTriggered = true;
         map.signalHintTimer = 5000;
         Particles.spawnText(sc.x, sc.y - 24, 'SIGNAL SPOTTED — LIGHT THE BONFIRES', '#ffe066', 0.96);
@@ -13341,9 +14272,51 @@
 
   Game.prototype.logic = function (dt) {
     var map = this.map;
-    if (!map || map.state !== MAP_STATE.PLAYING) return;
+    if (!map) return;
 
     var me = this.me;
+
+    // Damage-free victory free-flight: keep steering/fire/particles/weather/camera alive,
+    // zero enemy/ally/cannon/ship/wyvern firing, zero damage, zero FF, and show summary card once after 750ms.
+    if (map.state === MAP_STATE.VICTORY) {
+      if (!this.victoryCardShown) {
+        this.victoryCardTimer = Math.max(0, this.victoryCardTimer - dt);
+        if (this.victoryCardTimer <= 0) {
+          this.victoryCardShown = true;
+          if (this.pendingVictorySummary) {
+            var summaryOpts = this.pendingVictorySummary;
+            this.pendingVictorySummary = null;
+            HUD.showSummary(summaryOpts, this);
+          }
+        }
+      }
+      if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      if (this.hitFlashAlpha > 0) this.hitFlashAlpha = Math.max(0, this.hitFlashAlpha - dt * 0.0018);
+      if (me) {
+        Input.applyControls(me, dt, map.fireDisabled);
+        if (Input.pendingWingGust) {
+          Input.pendingWingGust = false;
+          this.triggerWingGust();
+        }
+        if (map.wind) {
+          var vw = map.wind;
+          vw.timer += dt;
+          vw.angle = Utils.normalizeAngle(vw.angle + dt * 0.00028);
+          vw.targetStrength = 0.035 + 0.015 * Math.sin(vw.timer * 0.00085) + 0.005 * Math.sin(vw.timer * 0.0021);
+          vw.strength += (vw.targetStrength - vw.strength) * Math.min(1, dt * 0.0025);
+          vw.x = Math.cos(vw.angle) * vw.strength;
+          vw.y = Math.sin(vw.angle) * vw.strength;
+          me.x = Utils.clamp(me.x + vw.x * dt * 0.45, 0.0, map.width);
+          me.y = Utils.clamp(me.y + vw.y * dt * 0.45, 0.0, map.height);
+        }
+        me.step(dt, map);
+      }
+      Particles.update(dt, map.wind);
+      return;
+    }
+
+    if (map.state !== MAP_STATE.PLAYING) return;
+
     this.timeElapsed += dt;
 
     if (this.comboTimer > 0) {
@@ -13391,15 +14364,23 @@
     me.step(dt, map);
     Particles.update(dt, map.wind);
 
-    // Update continuous wind & fire roar Web Audio beds
+    // Update continuous wind & fire roar Web Audio beds + low-HP heartbeat
     var speedRatio = (me.v - me.min_v) / Math.max(0.01, me.max_v - me.min_v);
     Sound.updateAmbient(speedRatio, me.fire_size > 10, true);
+    if (typeof Sound.updateHeartbeat === 'function') {
+      Sound.updateHeartbeat(me.health > 0 && me.health <= 30, dt);
+    }
 
     var meX = me.x;
     var meY = me.y;
     var cosNegA = me.cos_neg_a;
     var sinNegA = me.sin_neg_a;
     var fireActive = me.fire_size > 10;
+    if (fireActive) {
+      this.alertTimer = 2500;
+    } else if (this.alertTimer > 0) {
+      this.alertTimer = Math.max(0, this.alertTimer - dt);
+    }
 
     var nearestGoal = null;
     var nearestGoalDistSq = Infinity;
@@ -13462,8 +14443,28 @@
       bb.olda = bb.a;
       bb.phase = (bb.phase || 0) + dt * bb.speed * (bBoosted ? 1.65 : 1.0);
       var bph = bb.phase;
-      var btx = bb.centerX + Math.sin(bph * 2) * bb.ampX;
-      var bty = bb.centerY + Math.sin(bph) * bb.ampY;
+      var bWatchCleared = (map.wagon_count + map.ship_count > 0) &&
+                          (map.wagons_burned_count + map.ships_sunk_count >= map.wagon_count + map.ship_count);
+      var btx, bty;
+      if (map.roeCove && (bWatchCleared || map.strongSignalRead)) {
+        var rcx = map.roeCove.x;
+        var rcy = map.roeCove.y;
+        var rdx = rcx - bb.x;
+        var rdy = rcy - bb.y;
+        var rDist = Math.hypot(rdx, rdy);
+        var bSpd = (bBoosted ? 0.088 : 0.056) * dt;
+        if (rDist > 6) {
+          var bStep = Math.min(rDist, bSpd);
+          btx = bb.x + (rdx / rDist) * bStep;
+          bty = bb.y + (rdy / rDist) * bStep;
+        } else {
+          btx = rcx;
+          bty = rcy;
+        }
+      } else {
+        btx = bb.centerX + Math.sin(bph * 2) * bb.ampX;
+        bty = bb.centerY + Math.sin(bph) * bb.ampY;
+      }
       btx = Utils.clamp(btx, map.shoreX(bty) + 75, map.width - 120);
       var bdx = btx - bb.x;
       var bdy = bty - bb.y;
@@ -13504,6 +14505,7 @@
     if (map.vipEscort && !map.vipEscort.destroyed) {
       var ve = map.vipEscort;
       if (ve.hitFlash > 0) ve.hitFlash = Math.max(0, ve.hitFlash - dt);
+      if (ve.hitGrace > 0) ve.hitGrace = Math.max(0, ve.hitGrace - dt);
       ve.oldx = ve.x;
       ve.oldy = ve.y;
       ve.olda = ve.a;
@@ -13726,8 +14728,13 @@
           var vpHitR = (vp.hitRadius || 22) + projRadius;
           if (Utils.segmentCircleIntersects(o.oldx - vp.x, o.oldy - vp.y, o.x - vp.x, o.y - vp.y, 0, 0, vpHitR)) {
             o.active = false;
+            if (vp.hitGrace > 0) {
+              Particles.spawnSpark(o.x, o.y, vp.kind === 'barge' ? '#d4a373' : '#e8dec5', 3);
+              continue;
+            }
             vp.hp = Math.max(0, vp.hp - 1);
             vp.hitFlash = 180;
+            vp.hitGrace = 450;
             Particles.spawnSpark(o.x, o.y, vp.kind === 'barge' ? '#d4a373' : '#e8dec5', 7);
             Particles.spawnSmoke(o.x, o.y, 0, -0.02, 5, 420, false);
             if (vp.hp <= 0) {
@@ -13753,6 +14760,9 @@
                   ? "Washington's HQ"
                   : (vp.kind === 'barge' ? 'Evacuation Boat' : 'Field HQ');
                 HUD.display('Warning: ' + critName + ' is critically damaged!', 2800, '#ff8787');
+              }
+              if (typeof Sound.playVipDistress === 'function') {
+                Sound.playVipDistress(Sound.calcPan(vp.x, vp.y, meX, meY, cosNegA, sinNegA));
               }
               Sound.playHit(false);
             }
@@ -13785,10 +14795,32 @@
         continue;
       }
 
-      // Goal tracking
-      if (map.is_goal(o) && distSq < nearestGoalDistSq) {
-        nearestGoal = o;
-        nearestGoalDistSq = distSq;
+      // Exploding black-powder barrels (non-goal, Levels 2-10)
+      if (o.type === ENTITY.BARREL) {
+        if (o.burned) continue;
+        if (!o.ignited && fireActive) {
+          var bMargin = (o.radius || 11) + 12;
+          if (forward > 8 - bMargin && forward < coneTip + bMargin &&
+              Math.abs(right) < (Math.max(0, forward - 9) * 0.56) + bMargin) {
+            this.triggerBarrel(o, BARREL_FUSE_MS);
+          }
+        }
+        if (o.ignited) {
+          o.fuseTimer -= dt;
+          if (o.fuseTimer <= 0) {
+            this.detonateBarrel(o, map, me);
+          }
+        }
+        continue;
+      }
+
+      // Goal tracking (on Yorktown, highlight active phase only)
+      if (map.is_goal(o)) {
+        var phaseOk = (map.levelIndex !== 10 || !o.yorktownPhase || o.yorktownPhase === map.yorktownPhase);
+        if (phaseOk && distSq < nearestGoalDistSq) {
+          nearestGoal = o;
+          nearestGoalDistSq = distSq;
+        }
       }
 
       // British warships patrol continuously across coastal deep water
@@ -13931,33 +14963,49 @@
           }
           continue;
         }
+        if (o.burnTickCd > 0) o.burnTickCd = Math.max(0, o.burnTickCd - dt);
         if (inFlame) {
-          o.burned = true;
-          map.allies_alive = Math.max(0, map.allies_alive - 1);
-          Particles.spawnScorch(o.x, o.y, 7.5);
-          Particles.spawnSmoke(o.x, o.y);
-          Particles.spawnSpark(o.x, o.y, '#ff8787', 6);
-          if (this.friendlyFireCooldown <= 0) {
-            this.friendlyFireCount += 1;
-            this.friendlyFireCooldown = 550;
-            Particles.spawnText(
-              o.x,
-              o.y - 16,
-              'FRIENDLY FIRE! ' + this.friendlyFireCount + '/' + this.maxFriendlyFire,
-              '#ff8787',
-              1.15
-            );
-            if (this.friendlyFireCount < this.maxFriendlyFire) {
-              HUD.display(
-                'Friendly fire! (' + this.friendlyFireCount + '/' + this.maxFriendlyFire + ')',
-                1400,
-                '#ff8787',
-                'warning'
-              );
+          if (o.burnTickCd <= 0) {
+            o.hp = (typeof o.hp === 'number' ? o.hp : 3) - 1;
+            o.hitFlash = 140;
+            o.burnTickCd = 220;
+            Particles.spawnSpark(o.x, o.y, '#ff8787', 3);
+            Particles.spawnSmoke(o.x, o.y, 0, -0.015, 3.5, 260, true);
+            if (o.hp <= 0) {
+              o.burned = true;
+              map.allies_alive = Math.max(0, map.allies_alive - 1);
+              Particles.spawnScorch(o.x, o.y, 7.5);
+              Particles.spawnSmoke(o.x, o.y);
+              Particles.spawnSpark(o.x, o.y, '#ff8787', 6);
+              if (!o.ffCounted) {
+                o.ffCounted = true;
+                this.friendlyFireCount += 1;
+                if (this.friendlyFireCooldown <= 0) {
+                  this.friendlyFireCooldown = 550;
+                  Particles.spawnText(
+                    o.x,
+                    o.y - 16,
+                    'FRIENDLY FIRE! ' + this.friendlyFireCount + '/' + this.maxFriendlyFire,
+                    '#ff8787',
+                    1.15
+                  );
+                  if (this.friendlyFireCount < this.maxFriendlyFire) {
+                    HUD.display(
+                      'Friendly fire! (' + this.friendlyFireCount + '/' + this.maxFriendlyFire + ')',
+                      1400,
+                      '#ff8787',
+                      'warning'
+                    );
+                  }
+                  this.shakeTimer = Math.max(this.shakeTimer, 160);
+                  this.shakeIntensity = Math.max(this.shakeIntensity, 4.5);
+                  if (typeof Sound.playFriendlyFireBell === 'function') {
+                    Sound.playFriendlyFireBell(Sound.calcPan(o.x, o.y, meX, meY, cosNegA, sinNegA));
+                  }
+                  Sound.playHit(false);
+                }
+              }
             }
-            this.shakeTimer = Math.max(this.shakeTimer, 160);
-            this.shakeIntensity = Math.max(this.shakeIntensity, 4.5);
-            Sound.playHit(false);
           }
           continue;
         }
@@ -14064,7 +15112,7 @@
       }
 
       if (o.type === ENTITY.SHIP) {
-        // Oriented ellipse/capsule hitbox aligned to ship heading o.a (halfLen ~42, halfWid ~20)
+        // Oriented ellipse/capsule hitbox aligned to ship heading o.a (halfLen ~42, halfWid ~17)
         var shipInFlame = false;
         if (fireActive && distSq < (coneTip + 54) * (coneTip + 54)) {
           var sCos = Math.cos(o.a);
@@ -14078,7 +15126,7 @@
             var ptDy = dy + shipFwdY * sampleOffset;
             var ptRight = cosNegA * ptDx - sinNegA * ptDy;
             var ptFwd = -sinNegA * ptDx - cosNegA * ptDy;
-            var halfWid = 20;
+            var halfWid = 17;
             if (ptFwd > 8 - halfWid && ptFwd < coneTip + halfWid &&
                 Math.abs(ptRight) < (Math.max(0, ptFwd - 9) * 0.56) + halfWid) {
               shipInFlame = true;
@@ -14318,6 +15366,15 @@
         ? (enemySquad.volleyWindow > 0 && o.lastVolleyFiredId !== enemySquad.volleyId && enemySquad.volleyElapsed >= (o.squadVolleyOffset || 0))
         : (o.skirmishCooldown <= 0);
       var enemyFireRange = (o.type === ENTITY.CANNON) ? CANNON_RANGE : SMALL_ARMS_RANGE;
+      var moodKey = (map.levelConfig && map.levelConfig.mood) || '';
+      var isMistMood = (moodKey === 'mist');
+      var isNightMood = (moodKey === 'night' || Boolean(map.mood && map.mood.isNight));
+      if (me.canopyStealthTimer > 0) {
+        enemyFireRange = Math.min(enemyFireRange, isNightMood ? 175 : 195);
+      } else if (!(this.alertTimer > 0)) {
+        if (isNightMood) enemyFireRange = Math.min(enemyFireRange, 175);
+        else if (isMistMood) enemyFireRange = Math.min(enemyFireRange, 195);
+      }
 
       if (inFlame) {
         o.burned = true;
@@ -14365,7 +15422,7 @@
           );
           if (cProj) {
             Particles.spawnMuzzle(cProj.x, cProj.y, -cSin, -cCos, true);
-            Sound.playCannon(dist);
+            Sound.playCannon(dist, Sound.calcPan(o.x, o.y, meX, meY, cosNegA, sinNegA));
           }
           o.cooldown = (COOLDOWNS.CANNON + Math.random() * 800) * map.cooldownScale;
         }
@@ -14399,7 +15456,7 @@
             o.cooldown = ((o.type === ENTITY.CAVALRY ? COOLDOWNS.CAVALRY : COOLDOWNS.INFANTRY) +
               Math.random() * (o.type === ENTITY.CAVALRY ? 500 : 600)) * map.cooldownScale;
             Particles.spawnMuzzle(proj.x, proj.y, -sinA, -cosA, false);
-            Sound.playMusket(dist);
+            Sound.playMusket(dist, Sound.calcPan(o.x, o.y, meX, meY, cosNegA, sinNegA));
           }
         }
       } else if (
@@ -14487,6 +15544,45 @@
       }
     }
 
+    // School-of-fish spatial-hash boids for infantry & civilians (clamped after steering)
+    this.applyInfantryBoids(dt, map, me);
+
+    // Level 3 (Boston Siege): Dorchester Heights banner flyover defection trigger
+    if (map.levelIndex === 3 && map.dorchesterBanner && !map.defectionDone) {
+      var db = map.dorchesterBanner;
+      var dbdx = me.x - db.x;
+      var dbdy = me.y - db.y;
+      if (dbdx * dbdx + dbdy * dbdy <= db.radius * db.radius) {
+        this.triggerBostonDefection(map);
+      }
+    }
+
+    // Level 10 (Yorktown): auto-advance siege phases on out-of-order clears (no invulnerability)
+    if (map.levelIndex === 10 && typeof map.isYorktownPhaseCleared === 'function') {
+      var prevPhase = map.yorktownPhase || 1;
+      while (map.yorktownPhase < 3 && map.isYorktownPhaseCleared(map.yorktownPhase)) {
+        map.yorktownPhase += 1;
+      }
+      if (map.yorktownPhase >= 3 && map.enemyDragons && map.enemyDragons.length > 0) {
+        var wokeAny = false;
+        for (var ydi = 0; ydi < map.enemyDragons.length; ydi++) {
+          var yd = map.enemyDragons[ydi];
+          if (yd && yd.dormant) {
+            yd.dormant = false;
+            wokeAny = true;
+          }
+        }
+        if (wokeAny && prevPhase < 3) {
+          HUD.display('Phase 3: Sink the fleet & beware the Royal Wyverns!', 3400, '#ffe066', 'banner');
+          if (typeof Sound.playDragonScreech === 'function') {
+            Sound.playDragonScreech(0);
+          }
+        }
+      } else if (map.yorktownPhase > prevPhase) {
+        HUD.display('Phase ' + map.yorktownPhase + ': Strike the inland depots!', 2800, '#ffe066', 'banner');
+      }
+    }
+
     // Enemy Royal/British aerial dragons (AI patrol, player intercept, fire duel, defeat bonus)
     if (map.enemyDragons && map.enemyDragons.length > 0) {
       this.updateEnemyDragons(dt, map, me, fireActive, cosNegA, sinNegA);
@@ -14571,10 +15667,27 @@
       }, this);
       Sound.playDefeat();
     } else if (map.win_condition(this)) {
-      map.state = MAP_STATE.VICTORY_LAST_FRAME;
+      map.state = MAP_STATE.VICTORY;
       this.hitstopTimer = 0;
       this.shakeTimer = 0;
-      Input.clearAll();
+      // Neutralize active enemy projectiles and disengage enemy wyverns immediately
+      for (var pi = 0; pi < map.objects.length; pi++) {
+        var po = map.objects[pi];
+        if (po && po.active && (po.type === ENTITY.BULLET || po.type === ENTITY.CANNONBALL) && !po.fromAlly) {
+          po.active = false;
+        }
+      }
+      if (map.enemyDragons && map.enemyDragons.length > 0) {
+        for (var edi = 0; edi < map.enemyDragons.length; edi++) {
+          var ed = map.enemyDragons[edi];
+          if (ed && !ed.dead) {
+            ed.fireTimer = 0;
+            ed.fireSize = 0;
+            ed.fireCooldown = 999999;
+          }
+        }
+      }
+      // Keep Input active so the player can steer and breathe fire freely during victory beat
       Input.releaseWakeLock();
       Sound.updateAmbient(0, false, false);
       var isCampaignComplete = (this.mode === MODE.CAMPAIGN && this.level >= LEVELS.length - 1);
@@ -14593,7 +15706,9 @@
       };
       Utils.saveLevelRecord(this.level, missionScore, earnedMedals);
       this.commitBestScore();
-      HUD.showSummary({
+      this.victoryCardTimer = VICTORY_CARD_DELAY_MS;
+      this.victoryCardShown = false;
+      this.pendingVictorySummary = {
         victory: true,
         heading: isCampaignComplete ? 'Campaign Complete!' : 'Victory!',
         subtitle: isKnoxChoice
@@ -14634,8 +15749,12 @@
           gameSelf.resetStats();
           gameSelf.nextLevel();
         } : null
-      }, this);
-      Sound.playVictory();
+      };
+      if ((isCampaignComplete || this.level === LEVELS.length - 1) && typeof Sound.playYorktownSalute === 'function') {
+        Sound.playYorktownSalute();
+      } else {
+        Sound.playVictory();
+      }
     }
   };
 
@@ -14687,6 +15806,260 @@
     }
   };
 
+  Game.prototype.triggerBarrel = function (barrel, fuseMs) {
+    if (!barrel || barrel.burned) return false;
+    var delay = (typeof fuseMs === 'number' && fuseMs >= 0) ? fuseMs : BARREL_FUSE_MS;
+    if (!barrel.ignited) {
+      barrel.ignited = true;
+      barrel.fuseTimer = delay;
+      barrel.maxFuse = Math.max(delay, 1);
+      Particles.spawnSpark(barrel.x, barrel.y, '#ff922b', 6);
+      Particles.spawnSmoke(barrel.x, barrel.y, 0, -0.02, 5, 340, true);
+      return true;
+    }
+    if (delay < barrel.fuseTimer) {
+      barrel.fuseTimer = delay;
+    }
+    return false;
+  };
+
+  Game.prototype.detonateBarrel = function (barrel, map, me) {
+    if (!barrel || barrel.burned) return;
+    barrel.burned = true;
+    barrel.ignited = false;
+    barrel.fuseTimer = 0;
+
+    var bx = barrel.x;
+    var by = barrel.y;
+    var blastR = BARREL_BLAST_RADIUS;
+    var blastRSq = blastR * blastR;
+
+    Particles.spawnExplosion(bx, by, 26);
+    Particles.spawnScorch(bx, by, 28);
+    for (var ei = 0; ei < 12; ei++) {
+      Particles.spawnEmber(bx + (Math.random() - 0.5) * 28, by + (Math.random() - 0.5) * 28);
+    }
+    this.shakeTimer = Math.max(this.shakeTimer, 220);
+    this.shakeIntensity = Math.max(this.shakeIntensity, 6.2);
+    this.hitstopTimer = Math.max(this.hitstopTimer, 32);
+    var bDist = me ? Math.hypot(bx - me.x, by - me.y) : 0;
+    if (typeof Sound.playExplosion === 'function') {
+      Sound.playExplosion(bDist);
+    } else {
+      Sound.playCannon(bDist);
+    }
+
+    // 10 HP player chip damage (respecting invuln_timer)
+    if (me && me.invuln_timer <= 0) {
+      var pdx = me.x - bx;
+      var pdy = me.y - by;
+      if (pdx * pdx + pdy * pdy <= blastRSq) {
+        me.health = Math.max(0, me.health - 10);
+        me.hitFlash = 260;
+        me.invuln_timer = 1200;
+        Particles.spawnText(me.x, me.y - 20, '-10 BLAST', '#ff8787', 1.15);
+        Sound.playHit(true);
+      }
+    }
+
+    // Staggered chain reactions & blast damage across nearby objects
+    for (var i = 0; i < map.objects.length; i++) {
+      var o = map.objects[i];
+      if (!o || o === barrel || !o.active || o.burned) continue;
+      if (o.type === ENTITY.BULLET || o.type === ENTITY.CANNONBALL) continue;
+      var odx = o.x - bx;
+      var ody = o.y - by;
+      var odSq = odx * odx + ody * ody;
+      if (odSq > blastRSq) continue;
+
+      if (o.type === ENTITY.BARREL) {
+        this.triggerBarrel(o, BARREL_CHAIN_DELAY_MS);
+        continue;
+      }
+
+      if (o.isAlly) {
+        if (o.type === ENTITY.SHIP && o.isFrenchAlly) continue;
+        // 1 HP ally chip damage — strictly EXCLUDED from friendlyFireCount!
+        o.hp = (typeof o.hp === 'number' ? o.hp : 3) - 1;
+        o.hitFlash = 160;
+        Particles.spawnSpark(o.x, o.y, '#ff8787', 3);
+        if (o.hp <= 0) {
+          o.burned = true;
+          map.allies_alive = Math.max(0, map.allies_alive - 1);
+          Particles.spawnScorch(o.x, o.y, 7.5);
+          Particles.spawnSmoke(o.x, o.y);
+        }
+        continue;
+      }
+
+      if (o.type === ENTITY.INFANTRY || o.type === ENTITY.CAVALRY || o.type === ENTITY.CANNON || o.type === ENTITY.WAGON) {
+        o.burned = true;
+        if (o.type === ENTITY.WAGON) map.wagons_burned_count += 1;
+        else if (o.type === ENTITY.CANNON) {
+          o.telegraphTimer = 0;
+          if (!o.isEscortCannon) map.cannons_burned_count += 1;
+        }
+        map.enemies_destroyed_count += 1;
+        if (map.goalMatchesType(o)) {
+          map.targets_burned = Math.min(map.targets_total, map.targets_burned + 1);
+        }
+        this.recordBurn(o.type, o.x, o.y);
+        if (o.type === ENTITY.WAGON && typeof map.rollWagonPickup === 'function') {
+          map.rollWagonPickup(o.x, o.y);
+        }
+      }
+    }
+  };
+
+  Game.prototype.applyInfantryBoids = function (dt, map, me) {
+    if (!map || !map.objects || map.objects.length === 0 || dt <= 0) return;
+    var cellSize = 72;
+    var grid = Object.create(null);
+    var boids = [];
+
+    for (var i = 0; i < map.objects.length; i++) {
+      var o = map.objects[i];
+      if (!o || !o.active || o.burned) continue;
+      if (o.type !== ENTITY.INFANTRY && o.type !== ENTITY.CIVILIAN) continue;
+      if (!(o.v > 0)) continue;
+      boids.push(o);
+      var cx = Math.floor(o.x / cellSize);
+      var cy = Math.floor(o.y / cellSize);
+      var key = cx + ',' + cy;
+      var bucket = grid[key];
+      if (!bucket) {
+        bucket = [];
+        grid[key] = bucket;
+      }
+      bucket.push(o);
+    }
+
+    if (boids.length < 2) return;
+    var meX = me ? me.x : -99999;
+    var meY = me ? me.y : -99999;
+    var stepScale = dt / 16.6667;
+
+    for (var bi = 0; bi < boids.length; bi++) {
+      var b = boids[bi];
+      var isCiv = (b.type === ENTITY.CIVILIAN);
+      var isAlly = Boolean(b.isAlly);
+      var isGuard = Boolean(b.guarding);
+
+      var nbrR = isCiv ? 74 : (isAlly ? 56 : 68);
+      var sepR = isCiv ? 22 : (isAlly ? 26 : 24);
+      var nbrRSq = nbrR * nbrR;
+      var sepRSq = sepR * sepR;
+
+      var sepX = 0, sepY = 0;
+      var cohX = 0, cohY = 0, cohN = 0;
+      var aliX = 0, aliY = 0, aliN = 0;
+
+      var gcx = Math.floor(b.x / cellSize);
+      var gcy = Math.floor(b.y / cellSize);
+      for (var ox = -1; ox <= 1; ox++) {
+        for (var oy = -1; oy <= 1; oy++) {
+          var cell = grid[(gcx + ox) + ',' + (gcy + oy)];
+          if (!cell) continue;
+          for (var ci = 0; ci < cell.length; ci++) {
+            var n = cell[ci];
+            if (n === b) continue;
+            if (n.type !== b.type || Boolean(n.isAlly) !== isAlly) continue;
+            var ddx = b.x - n.x;
+            var ddy = b.y - n.y;
+            var dSq = ddx * ddx + ddy * ddy;
+            if (dSq <= 0.0001 || dSq > nbrRSq) continue;
+            var d = Math.sqrt(dSq);
+            if (dSq < sepRSq) {
+              var push = (sepR - d) / sepR;
+              sepX += (ddx / d) * push;
+              sepY += (ddy / d) * push;
+            }
+            cohX += n.x;
+            cohY += n.y;
+            cohN++;
+            aliX += (n.dx || 0);
+            aliY += (n.dy || 0);
+            aliN++;
+          }
+        }
+      }
+
+      var wSep = isAlly ? 0.85 : 1.45;
+      var wCoh = isAlly ? 0.16 : (isGuard ? 0.20 : 0.42);
+      var wAli = isAlly ? 0.14 : (isGuard ? 0.18 : 0.32);
+
+      var steerX = sepX * wSep;
+      var steerY = sepY * wSep;
+
+      if (cohN > 0) {
+        var toCx = (cohX / cohN) - b.x;
+        var toCy = (cohY / cohN) - b.y;
+        var toCLen = Math.hypot(toCx, toCy);
+        if (toCLen > 1e-4) {
+          steerX += (toCx / toCLen) * wCoh;
+          steerY += (toCy / toCLen) * wCoh;
+        }
+      }
+      if (aliN > 0) {
+        var aLen = Math.hypot(aliX, aliY);
+        if (aLen > 1e-4) {
+          steerX += (aliX / aLen) * wAli;
+          steerY += (aliY / aLen) * wAli;
+        }
+      }
+
+      // Boston Mobs (L0) civilians: gentle flock when calm, strong scatter inside 115px decaying over 2.2s
+      if (isCiv) {
+        var px = b.x - meX;
+        var py = b.y - meY;
+        var pDistSq = px * px + py * py;
+        if (pDistSq < 115 * 115) {
+          b.scatterTimer = 2200;
+        } else if (b.scatterTimer > 0) {
+          b.scatterTimer = Math.max(0, b.scatterTimer - dt);
+        }
+        if (b.scatterTimer > 0) {
+          var pDist = Math.max(1, Math.sqrt(pDistSq));
+          var decay = b.scatterTimer / 2200;
+          steerX += (px / pDist) * 1.9 * decay;
+          steerY += (py / pDist) * 1.9 * decay;
+        }
+      }
+
+      // Guarding infantry: gently preserve guardingDistance
+      if (isGuard && b.guarding) {
+        var gx = b.guarding.x - b.x;
+        var gy = b.guarding.y - b.y;
+        var gd = Math.hypot(gx, gy);
+        if (gd > (b.guardingDistance || 100)) {
+          steerX += (gx / gd) * 0.65;
+          steerY += (gy / gd) * 0.65;
+        }
+      }
+
+      var maxSteer = 0.55 * b.v;
+      var sLen = Math.hypot(steerX, steerY);
+      if (sLen > 1e-5) {
+        var scale = Math.min(maxSteer, maxSteer * Math.min(1, sLen));
+        var mx = (steerX / sLen) * scale * dt * Math.min(1.5, stepScale);
+        var my = (steerY / sLen) * scale * dt * Math.min(1.5, stepScale);
+        b.x = Utils.clamp(b.x + mx, 0, map.width);
+        b.y = Utils.clamp(b.y + my, 0, map.height);
+      }
+
+      // Always clamp map bounds, coastal shoreX(y), and frogPond AFTER boid steering
+      b.x = Utils.clamp(b.x, 0, map.width);
+      b.y = Utils.clamp(b.y, 0, map.height);
+      if (map.isCoastal) {
+        var bMaxX = map.shoreX(b.y) - 65;
+        if (b.x > bMaxX) b.x = bMaxX;
+      }
+      if (isCiv && map.frogPond && typeof map.pushOutsideFrogPond === 'function') {
+        map.pushOutsideFrogPond(b, 12);
+      }
+    }
+  };
+
   Game.prototype.updateEnemyDragons = function (dt, map, me, fireActive, cosNegA, sinNegA) {
     var dragons = map.enemyDragons;
     if (!dragons || dragons.length === 0) return;
@@ -14694,10 +16067,13 @@
     var vip = (map.vipEscort && !map.vipEscort.destroyed) ? map.vipEscort : null;
     var torsoRadius = 11;
     var coneTip = 9 + me.getEffectiveFireSize() * 0.8;
+    var pVx = (typeof me.oldx === 'number' && dt > 0) ? (me.x - me.oldx) / dt : 0;
+    var pVy = (typeof me.oldy === 'number' && dt > 0) ? (me.y - me.oldy) / dt : 0;
+    var minSep = 150;
 
     for (var i = 0; i < dragons.length; i++) {
       var d = dragons[i];
-      if (!d || d.dead) continue;
+      if (!d || d.dead || d.dormant) continue;
 
       d.oldx = d.x;
       d.oldy = d.y;
@@ -14706,6 +16082,48 @@
       if (d.hitFlash > 0) d.hitFlash = Math.max(0, d.hitFlash - dt);
       if (d.burnCooldown > 0) d.burnCooldown = Math.max(0, d.burnCooldown - dt);
       if (d.fireCooldown > 0) d.fireCooldown = Math.max(0, d.fireCooldown - dt);
+
+      // 900ms mid-air spiraling smoke/ember death (no ground scorch decal)
+      if (d.dying) {
+        d.dyingTimer = (d.dyingTimer || 0) - dt;
+        d.v = Math.max(0.055, d.v - 0.00016 * dt);
+        var spiralSign = d.spiralDir || (i % 2 === 0 ? 1 : -1);
+        d.da = Utils.clamp(d.da + spiralSign * 0.000012 * dt, -0.0065, 0.0065);
+        d.a = Utils.normalizeAngle(d.a + d.da * dt);
+        var dfx = Math.sin(d.a);
+        var dfy = -Math.cos(d.a);
+        d.x = Utils.clamp(d.x + dfx * d.v * dt, 20, map.width - 20);
+        d.y = Utils.clamp(d.y + dfy * d.v * dt, 20, map.height - 20);
+        d.torsoX = d.x - 9 * dfx;
+        d.torsoY = d.y - 9 * dfy;
+        d.flapCycle += dt * 0.028;
+        if (d.flapCycle >= 32) d.flapCycle -= 32;
+
+        d.dyingSmokeTimer = (d.dyingSmokeTimer || 0) - dt;
+        if (d.dyingSmokeTimer <= 0) {
+          d.dyingSmokeTimer = 38;
+          Particles.spawnSmoke(
+            d.x + (Math.random() - 0.5) * 14,
+            d.y + (Math.random() - 0.5) * 14,
+            (Math.random() - 0.5) * 0.04,
+            -0.025 - Math.random() * 0.02,
+            7 + Math.random() * 5,
+            520,
+            false
+          );
+          if (Math.random() < 0.7) {
+            Particles.spawnEmber(d.x + (Math.random() - 0.5) * 16, d.y + (Math.random() - 0.5) * 16);
+          }
+        }
+
+        if (d.dyingTimer <= 0) {
+          d.dead = true;
+          d.dying = false;
+          d.dyingTimer = 0;
+          Particles.spawnExplosion(d.x, d.y, 14, true);
+        }
+        continue;
+      }
 
       var toPx = me.x - d.x;
       var toPy = me.y - d.y;
@@ -14733,14 +16151,48 @@
 
       if (!vipRepel) {
         if (playerDist <= 580 && !(me.canopyStealthTimer > 0)) {
-          targetX = me.x;
-          targetY = me.y;
+          // Slight lead pursuit + flanking offset by dragon index (±0.45 rad)
+          var leadTime = Math.min(playerDist / 0.28, 450);
+          var leadX = me.x + pVx * leadTime;
+          var leadY = me.y + pVy * leadTime;
+          var flankAngle = (dragons.length > 1) ? ((i % 2 === 0 ? -1 : 1) * 0.45) : 0;
+          var ldx = leadX - d.x;
+          var ldy = leadY - d.y;
+          if (flankAngle !== 0 && playerDist > 165) {
+            var fc = Math.cos(flankAngle);
+            var fs = Math.sin(flankAngle);
+            targetX = d.x + (ldx * fc - ldy * fs);
+            targetY = d.y + (ldx * fs + ldy * fc);
+          } else {
+            targetX = leadX;
+            targetY = leadY;
+          }
         } else {
           d.patrolAngle = Utils.normalizeAngle(d.patrolAngle + dt * 0.00075);
           targetX = d.patrolX + Math.cos(d.patrolAngle) * 135;
           targetY = d.patrolY + Math.sin(d.patrolAngle) * 135;
         }
       }
+
+      // Pairwise separation so dual wyverns on L9/L10 don't stack
+      var sepX = 0;
+      var sepY = 0;
+      for (var j = 0; j < dragons.length; j++) {
+        if (j === i) continue;
+        var other = dragons[j];
+        if (!other || other.dead || other.dying) continue;
+        var sdx = d.x - other.x;
+        var sdy = d.y - other.y;
+        var sDistSq = sdx * sdx + sdy * sdy;
+        if (sDistSq < minSep * minSep) {
+          var sDist = Math.max(1, Math.sqrt(sDistSq));
+          var push = (minSep - sDist) / minSep;
+          sepX += (sdx / sDist) * push * 220;
+          sepY += (sdy / sDist) * push * 220;
+        }
+      }
+      targetX += sepX;
+      targetY += sepY;
 
       var desiredA = Math.atan2(targetX - d.x, -(targetY - d.y));
       var diffA = Utils.normalizeAngle(desiredA - d.a);
@@ -14771,13 +16223,30 @@
       var ry = Math.sin(d.a);
       d.x = Utils.clamp(d.x + fx * d.v * dt, 20, map.width - 20);
       d.y = Utils.clamp(d.y + fy * d.v * dt, 20, map.height - 20);
+      // Cached enemy torso hitbox (-9 forward offset matching player torso convention)
+      d.torsoX = d.x - 9 * fx;
+      d.torsoY = d.y - 9 * fy;
 
       // Advance wingbeat cycle
       d.flapCycle += dt * 0.045;
       if (d.flapCycle >= 32) d.flapCycle -= 32;
 
-      // Telegraphed fire breath vs. player
-      if (d.fireTimer > 0) {
+      // Telegraphed inhale (400ms) -> fire breath vs. player
+      if (d.inhaleTimer > 0) {
+        d.inhaleTimer = Math.max(0, d.inhaleTimer - dt);
+        d.fireSize = 0;
+        if (Math.random() < 0.45) {
+          Particles.spawnSmoke(d.x + fx * 12, d.y + fy * 12, fx * 0.06, fy * 0.06 - 0.025, 4.5, 300, false);
+        }
+        if (d.inhaleTimer <= 0) {
+          d.inhaleTimer = 0;
+          d.fireTimer = 550 + Math.random() * 150;
+          d.fireCooldown = 1800 + Math.random() * 1000;
+          d.firePuffTimer = 0;
+          Particles.spawnSmoke(d.x + fx * 12, d.y + fy * 12, fx * 0.12, fy * 0.12, 6, 360, false);
+          Sound.playDragonRoar(playerDist);
+        }
+      } else if (d.fireTimer > 0) {
         d.fireTimer = Math.max(0, d.fireTimer - dt);
         d.fireSize = Math.min(82, d.fireSize + 0.34 * dt);
 
@@ -14824,18 +16293,18 @@
       } else {
         d.fireSize = Math.max(0, d.fireSize - 0.30 * dt);
         if (playerDist <= 260 && Math.abs(angleToPlayerDiff) < 0.42 && d.fireCooldown <= 0 && !(me.canopyStealthTimer > 0)) {
-          d.fireTimer = 550 + Math.random() * 150;
-          d.fireCooldown = 1800 + Math.random() * 1000;
-          d.firePuffTimer = 0;
-          Particles.spawnSmoke(d.x + fx * 12, d.y + fy * 12, fx * 0.12, fy * 0.12, 6, 360, false);
-          Sound.playDragonRoar(playerDist);
+          d.inhaleTimer = 400;
+          Particles.spawnSmoke(d.x + fx * 12, d.y + fy * 12, fx * 0.08, fy * 0.08 - 0.02, 5.5, 340, false);
+          if (typeof Sound.playDragonScreech === 'function') {
+            Sound.playDragonScreech(Sound.calcPan(d.x, d.y, me.x, me.y, cosNegA, sinNegA), playerDist);
+          }
         }
       }
 
-      // Player fire cone vs. enemy dragon torso (radius ~22px)
+      // Player fire cone vs. cached enemy dragon torso (-9 forward offset, radius ~22px)
       if (fireActive && d.burnCooldown <= 0) {
-        var rdx = d.x - me.x;
-        var rdy = d.y - me.y;
+        var rdx = d.torsoX - me.x;
+        var rdy = d.torsoY - me.y;
         var right = cosNegA * rdx - sinNegA * rdy;
         var forward = -sinNegA * rdx - cosNegA * rdy;
         var dragonHitR = 22;
@@ -14847,41 +16316,48 @@
           d.hp -= 1;
           d.burnCooldown = 260;
           d.hitFlash = 160;
-          Particles.spawnSpark(d.x, d.y, '#ffd43b', 8);
-          Particles.spawnSmoke(d.x, d.y, 0.01, -0.02, 5.5, 420, false);
+          Particles.spawnSpark(d.torsoX, d.torsoY, '#ffd43b', 8);
+          Particles.spawnSmoke(d.torsoX, d.torsoY, 0.01, -0.02, 5.5, 420, false);
           Sound.playHit(false);
 
-          if (d.hp <= 0) {
-            d.dead = true;
+          if (d.hp <= 0 && !d.dying) {
+            d.dying = true;
+            d.dyingTimer = 900;
+            d.dyingSmokeTimer = 0;
+            d.spiralDir = (i % 2 === 0 ? 1 : -1);
+            d.inhaleTimer = 0;
             d.fireSize = 0;
             d.fireTimer = 0;
-            this.dragonsSlain += 1;
-            Particles.spawnExplosion(d.x, d.y, 20);
-            for (var ei = 0; ei < 8; ei++) {
-              Particles.spawnEmber(d.x + (Math.random() - 0.5) * 28, d.y + (Math.random() - 0.5) * 28);
-            }
-            for (var si = 0; si < 5; si++) {
-              Particles.spawnSmoke(
-                d.x + (Math.random() - 0.5) * 24,
-                d.y + (Math.random() - 0.5) * 24,
-                (Math.random() - 0.5) * 0.05,
-                -0.02 - Math.random() * 0.03,
-                8 + Math.random() * 5,
-                680,
-                false
-              );
-            }
-            this.hitstopTimer = Math.max(this.hitstopTimer, 45);
-            this.shakeTimer = Math.max(this.shakeTimer, 240);
-            this.shakeIntensity = Math.max(this.shakeIntensity, 6.2);
-            Sound.playDragonSlay();
-            this.addScore(800);
-            Particles.spawnText(d.x, d.y - 16, '+800 DRAGON!', '#ffe066', 1.25);
-            if (typeof map.spawnPickup === 'function') {
-              var dragonDrop = (me.health < me.max_health * 0.75)
-                ? 'charcoal'
-                : (Math.random() < 0.5 ? 'sulfur' : 'saltpeter');
-              map.spawnPickup(dragonDrop, d.x, d.y);
+            if (!d.slayAwarded) {
+              d.slayAwarded = true;
+              this.dragonsSlain += 1;
+              Particles.spawnExplosion(d.x, d.y, 20, true);
+              for (var ei = 0; ei < 8; ei++) {
+                Particles.spawnEmber(d.x + (Math.random() - 0.5) * 28, d.y + (Math.random() - 0.5) * 28);
+              }
+              for (var si = 0; si < 5; si++) {
+                Particles.spawnSmoke(
+                  d.x + (Math.random() - 0.5) * 24,
+                  d.y + (Math.random() - 0.5) * 24,
+                  (Math.random() - 0.5) * 0.05,
+                  -0.02 - Math.random() * 0.03,
+                  8 + Math.random() * 5,
+                  680,
+                  false
+                );
+              }
+              this.hitstopTimer = Math.max(this.hitstopTimer, 45);
+              this.shakeTimer = Math.max(this.shakeTimer, 240);
+              this.shakeIntensity = Math.max(this.shakeIntensity, 6.2);
+              Sound.playDragonSlay();
+              this.addScore(800);
+              Particles.spawnText(d.x, d.y - 16, '+800 DRAGON!', '#ffe066', 1.25);
+              if (typeof map.spawnPickup === 'function') {
+                var dragonDrop = (me.health < me.max_health * 0.75)
+                  ? 'charcoal'
+                  : (Math.random() < 0.5 ? 'sulfur' : 'saltpeter');
+                map.spawnPickup(dragonDrop, d.x, d.y);
+              }
             }
           }
         }
@@ -14919,17 +16395,18 @@
       return;
     }
 
-    if (this.map && this.map.state === MAP_STATE.PLAYING) {
+    if (this.map && (this.map.state === MAP_STATE.PLAYING || this.map.state === MAP_STATE.VICTORY)) {
+      var prevState = this.map.state;
       this.accumulator += dt;
       while (this.accumulator >= LOGIC_STEP) {
         this.logic(LOGIC_STEP);
         this.accumulator -= LOGIC_STEP;
-        if (this.map.state !== MAP_STATE.PLAYING) {
+        if (this.map.state !== prevState) {
           this.accumulator = 0;
           break;
         }
       }
-      if (this.me) {
+      if (this.me && this.map.state === MAP_STATE.PLAYING) {
         HUD.updateBars(this.me);
         HUD.updateStats(this);
       }
@@ -14938,7 +16415,7 @@
     }
 
     var alpha = Utils.clamp(this.accumulator / LOGIC_STEP, 0, 1);
-    if (this.map && (this.map.state === MAP_STATE.DEFEAT || this.map.state === MAP_STATE.VICTORY || this.map.state === MAP_STATE.PAUSED)) {
+    if (this.map && (this.map.state === MAP_STATE.DEFEAT || this.map.state === MAP_STATE.PAUSED)) {
       if (this.needsRedraw) {
         Renderer.render(this, this.map.state === MAP_STATE.PAUSED ? alpha : 1, 0);
         this.needsRedraw = false;
