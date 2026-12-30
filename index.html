@@ -157,10 +157,6 @@
     ), linear-gradient(90deg, #5c2a2a, #c2255c);
   }
 
-  #alt-fill {
-    background: linear-gradient(90deg, #6d9a9b, #d8c89e);
-  }
-
   #hud-stats {
     display: none;
     flex-direction: row;
@@ -268,18 +264,6 @@
     background: rgba(165, 216, 255, 0.20);
     border-color: rgba(165, 216, 255, 0.65);
     color: #d0ebff;
-  }
-
-  .stat-mode {
-    background: rgba(226, 198, 128, 0.18);
-    color: #f2de9b;
-    border: 1px solid var(--panel-border);
-    font-size: 10px;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 4px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   #hud-actions {
@@ -1408,10 +1392,6 @@
         <span class="bar-label">Fire</span>
         <div id="heat-track" class="bar-track" role="progressbar" aria-label="Fire charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="Ready"><div id="heat-fill" class="bar-fill"></div></div>
       </div>
-      <div class="bar-row">
-        <span class="bar-label">Alt</span>
-        <div id="alt-track" class="bar-track" role="progressbar" aria-label="Altitude" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38" aria-valuetext="Cruise"><div id="alt-fill" class="bar-fill"></div></div>
-      </div>
     </div>
     <div id="hud-stats"></div>
     <div id="hud-actions">
@@ -1445,7 +1425,7 @@
     <button type="button" id="pause-recalibrate-btn" class="overlay-btn" hidden>Recalibrate Tilt</button>
     <button type="button" id="pause-disable-tilt-btn" class="overlay-btn" hidden>Disable Tilt</button>
     <button type="button" id="pause-menu-btn" class="overlay-btn">Main Menu</button>
-    <div id="pause-controls-hint" class="pause-controls-strip">Arrows / WASD: Steer &amp; Dive/Climb &bull; Space: Fire / Roar &bull; Double-tap A/D or Sharp Bank: Wing Gust &bull; P / Esc: Pause &bull; R: Restart &bull; M: Mute</div>
+    <div id="pause-controls-hint" class="pause-controls-strip">Arrows / WASD: Steer &amp; Dive/Climb &bull; Space: Fire / Roar &bull; P / Esc: Pause &bull; R: Restart &bull; M: Mute</div>
   </div>
 
   <div id="level-select-overlay" role="dialog" aria-modal="true" aria-labelledby="level-select-heading">
@@ -1498,7 +1478,6 @@
     PLAYING: 1,
     VICTORY: 2,
     DEFEAT: 3,
-    VICTORY_LAST_FRAME: 4,
     DEFEAT_LAST_FRAME: 5,
     SPLASH: 6,
     PAUSED: 7
@@ -1537,9 +1516,9 @@
   var DIFFICULTY_KEY = 'republics_dragon_difficulty_v1';
   var DIFFICULTY_ORDER = ['recruit', 'continental', 'ironman'];
   var DIFFICULTY_PRESETS = {
-    'recruit': { label: 'Recruit', dmgMult: 0.75, drainMult: 0.85, scoreMult: 1.0, maxFF: 5 },
-    'continental': { label: 'Continental', dmgMult: 1.0, drainMult: 1.0, scoreMult: 1.0, maxFF: 3 },
-    'ironman': { label: 'Ironman', dmgMult: 1.0, drainMult: 1.15, scoreMult: 1.25, maxFF: 3 }
+    'recruit': { label: 'Recruit', dmgMult: 0.65, drainMult: 0.75, cooldownMult: 1.2, pickupMult: 1.35, scoreMult: 0.85, maxFF: 5, desc: 'Lower damage, slower enemy fire, more supply drops, 5 FF strikes' },
+    'continental': { label: 'Continental', dmgMult: 1.0, drainMult: 1.0, cooldownMult: 1.0, pickupMult: 1.0, scoreMult: 1.0, maxFF: 3, desc: 'Standard balance, 3 FF strikes' },
+    'ironman': { label: 'Ironman', dmgMult: 1.35, drainMult: 1.2, cooldownMult: 0.82, pickupMult: 0.65, scoreMult: 1.5, maxFF: 2, desc: 'Harder hits, brisker enemy fire, scarcer drops, 2 FF strikes, 1.5x score' }
   };
   var REDUCED_MOTION = false;
   (function () {
@@ -1961,6 +1940,14 @@
       return a + Utils.normalizeAngle(b - a) * t;
     },
 
+    createRng: function (seed) {
+      var s = seed >>> 0;
+      return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    },
+
     lineIntersects: function (p0, p1, p2, p3, intersection) {
       var s1x = p1.x - p0.x;
       var s1y = p1.y - p0.y;
@@ -2079,7 +2066,6 @@
           level: lvl,
           score: sc,
           isNewBest: Boolean(cp.isNewBest),
-          sparedKnox: Boolean(cp.sparedKnox),
           dragonsSlain: ds
         };
       } catch (_err) {
@@ -2094,7 +2080,6 @@
           level: Math.floor(cp.level),
           score: Math.max(0, Math.floor(cp.score || 0)),
           isNewBest: Boolean(cp.isNewBest),
-          sparedKnox: Boolean(cp.sparedKnox),
           dragonsSlain: Math.max(0, Math.floor(cp.dragonsSlain || 0))
         }));
       } catch (_err) {
@@ -2170,23 +2155,6 @@
       var dy = wy - meY;
       var right = cosA * dx - sinA * dy;
       return Utils.clamp(right / 340, -0.9, 0.9);
-    },
-
-    _routePanned: function (sourceNode, wx, wy, meX, meY, camCos, camSin) {
-      if (!sourceNode || !this.masterGain) return null;
-      if (this.ctx && typeof this.ctx.createStereoPanner === 'function' &&
-          typeof wx === 'number' && typeof wy === 'number' &&
-          typeof meX === 'number' && typeof meY === 'number') {
-        try {
-          var panner = this.ctx.createStereoPanner();
-          panner.pan.value = this.calcPan(wx, wy, meX, meY, camCos, camSin);
-          sourceNode.connect(panner);
-          panner.connect(this.masterGain);
-          return panner;
-        } catch (_err) {}
-      }
-      sourceNode.connect(this.masterGain);
-      return null;
     },
 
     _createPanNode: function (pan) {
@@ -2618,17 +2586,6 @@
       } catch (_err) {}
     },
 
-    playWingGust: function () {
-      if (!this._ready(true, 'wingGust', 120)) return;
-      try {
-        var now = this.ctx.currentTime;
-        // Broad sweeping wing whoosh using lowNoiseBuffer
-        this._noise(now, 'bandpass', 360, 115, 0.30, 0.9, 0.14, 0.02, 0.32, 0.38, this.lowNoiseBuffer);
-        // Crisp airy tail-whip edge
-        this._noise(now + 0.01, 'bandpass', 980, 420, 0.20, 1.4, 0.06, 0.015, 0.22, 0.45, this.lowNoiseBuffer);
-      } catch (_err) {}
-    },
-
     playPickup: function (kind) {
       if (!this._ready(true, 'pickup', 60)) return;
       try {
@@ -3057,16 +3014,19 @@
       });
     },
 
-    scorchSprite: null,
-    ensureScorchSprite: function () {
-      if (this.scorchSprite) return this.scorchSprite;
-      var sz = 64;
-      var half = sz / 2;
+    _createSpriteCanvas: function (sz, drawFn) {
       var off = document.createElement('canvas');
       off.width = sz;
       off.height = sz;
       var octx = off.getContext('2d');
-      if (octx) {
+      if (octx) drawFn(octx, sz / 2);
+      return off;
+    },
+
+    scorchSprite: null,
+    ensureScorchSprite: function () {
+      if (this.scorchSprite) return this.scorchSprite;
+      this.scorchSprite = this._createSpriteCanvas(64, function (octx, half) {
         // Organic cluster of 5 slightly offset translucent soot puffs
         var puffs = [
           { dx: 0, dy: 0, r: 22, a: 0.85 },
@@ -3099,21 +3059,14 @@
           octx.arc(half + specks[s][0], half + specks[s][1], specks[s][2], 0, Math.PI * 2);
           octx.fill();
         }
-      }
-      this.scorchSprite = off;
-      return off;
+      });
+      return this.scorchSprite;
     },
 
     flashSprite: null,
     ensureFlashSprite: function () {
       if (this.flashSprite) return this.flashSprite;
-      var sz = 64;
-      var half = sz / 2;
-      var off = document.createElement('canvas');
-      off.width = sz;
-      off.height = sz;
-      var octx = off.getContext('2d');
-      if (octx) {
+      this.flashSprite = this._createSpriteCanvas(64, function (octx, half) {
         var grad = octx.createRadialGradient(half, half, 2, half, half, half);
         grad.addColorStop(0, 'rgba(255, 255, 240, 1)');
         grad.addColorStop(0.28, 'rgba(255, 214, 102, 0.92)');
@@ -3123,9 +3076,8 @@
         octx.beginPath();
         octx.arc(half, half, half, 0, Math.PI * 2);
         octx.fill();
-      }
-      this.flashSprite = off;
-      return off;
+      });
+      return this.flashSprite;
     },
 
     spawnText: function (x, y, text, color, scale) {
@@ -3539,8 +3491,6 @@
     this.fire_puff_timer = 0.0;
     this.roarCooldown = 0.0;
     this.roarWave = null;
-    this.gustCooldown = 0.0;
-    this.gustWave = null;
   }
 
   Player.prototype.updateTransformCache = function () {
@@ -3618,18 +3568,6 @@
       } else {
         var rwT = this.roarWave.age / this.roarWave.duration;
         this.roarWave.r = 18 + (this.roarWave.maxR - 18) * (1 - (1 - rwT) * (1 - rwT));
-      }
-    }
-    if (this.gustCooldown > 0) {
-      this.gustCooldown = Math.max(0, this.gustCooldown - dt);
-    }
-    if (this.gustWave) {
-      this.gustWave.age += dt;
-      if (this.gustWave.age >= this.gustWave.dur) {
-        this.gustWave = null;
-      } else {
-        var gwT = this.gustWave.age / this.gustWave.dur;
-        this.gustWave.r = 22 + (this.gustWave.maxR - 22) * (1 - (1 - gwT) * (1 - gwT));
       }
     }
 
@@ -3783,11 +3721,12 @@
     this.enemyFaction = (cfg && cfg.enemyFaction) || 'british';
     this.fireDisabled = Boolean(cfg && cfg.fireDisabled);
     this.targetLabel = cfg.targetLabel || 'Targets';
-    this.cooldownScale = typeof cfg.cooldownScale === 'number' ? cfg.cooldownScale : 1.0;
+    this.baseCooldownScale = typeof cfg.cooldownScale === 'number' ? cfg.cooldownScale : 1.0;
+    this.cooldownScale = this.baseCooldownScale;
+    this.pickupMult = 1.0;
     this.cavSpeedScale = typeof cfg.cavSpeedScale === 'number' ? cfg.cavSpeedScale : 1.0;
 
     this.levelIndex = useSelectedLevel ? game.level : -1;
-    this.sparedKnoxBonus = Boolean(game && game.mode === MODE.CAMPAIGN && game.level === 3 && game.sparedKnox);
     this.shoreStyle = cfg.shoreStyle || (cfg.mapType === 'setauket' ? 'setauket' : (cfg.mapType === 'yorktown' ? 'yorktown' : null));
     this.isCoastal = Boolean(cfg.isCoastal || this.shoreStyle);
     this.wagon_count = 0;
@@ -3820,14 +3759,8 @@
     this.frogPond = null;
     this.commonClusters = null;
 
-    // Level 1 (Lexington & Concord): powder-keg domino chains
-    this.powderKegs = [];
-
     // Level 2 (Green Mountain Boys): Knox's moving ox-sled artillery trains
     this.oxTrains = [];
-
-    // Levels 3-10: mobile ox-drawn wheeled escort cannons with roaming infantry columns
-    this.escortOxCannons = [];
 
     // Level 3 (Boston Siege): Nor'easter cycling crosswind & fire-bending gale
     this.wind = (this.levelIndex === 3 || Boolean(cfg.stormWind))
@@ -3841,15 +3774,13 @@
     this.dorchesterBanner = null;
     this.defectionDone = false;
 
-    // Level 8 (Setauket By Night): Anna's clothesline hint, headland signal bonfires & Roe's Cove waypoint
+    // Level 8 (Setauket By Night): Anna's clothesline hint & headland signal bonfires
     this.signalBonfires = [];
     this.signalClotheslineTriggered = false;
     this.signalHintTimer = 0;
-    this.strongSignalRead = false;
-    this.roeCove = null;
 
-    // Level 10 (Yorktown): 3-phase siege tracker (auto-advances on out-of-order clears)
-    this.yorktownPhase = 1;
+    // Level 10 (Yorktown): tracks whether the Royal Wyverns have awakened
+    this.yorktownWyvernsAwake = false;
 
     this.shorePad = 500;
     this.shoreStep = 22;
@@ -3893,8 +3824,8 @@
       this.initEnemyDragons(cfg.enemyDragons);
     }
 
-    // Exploding black-powder barrels on Levels 2-10 (0 on L0; L1 uses remote's powderKegs domino chains)
-    if (this.levelIndex >= 2 && this.levelIndex <= 10) {
+    // Exploding black-powder barrels on Levels 1-10 (0 on L0; L1 spawns curving domino chains)
+    if (this.levelIndex >= 1 && this.levelIndex <= 10) {
       this.initBarrels(cfg);
     }
 
@@ -3922,9 +3853,7 @@
     this.waterGrad = null;
     this.shorePoints = null;
     this.enemyDragons = [];
-    this.powderKegs = [];
     this.oxTrains = [];
-    this.escortOxCannons = [];
     this.wind = null;
     this.pickups = [];
   };
@@ -3943,28 +3872,45 @@
   };
 
   GameMap.prototype.rollWagonPickup = function (x, y) {
+    var mult = (typeof this.pickupMult === 'number') ? this.pickupMult : 1.0;
+    var p = Math.min(1, 0.45 * mult);
     var r = Math.random();
-    var dropKind = null;
-    if (r < 0.15) dropKind = 'charcoal';
-    else if (r < 0.30) dropKind = 'sulfur';
-    else if (r < 0.45) dropKind = 'saltpeter';
-    if (dropKind) {
+    if (r < p) {
+      var kindIdx = Math.floor((r / p) * 3);
+      var dropKind = kindIdx === 0 ? 'charcoal' : (kindIdx === 1 ? 'sulfur' : 'saltpeter');
       this.spawnPickup(dropKind, x, y);
     }
   };
 
-  GameMap.prototype.minEnemyDistSq = function (x, y) {
-    var bestSq = Infinity;
-    for (var i = 0; i < this.objects.length; i++) {
-      var o = this.objects[i];
-      if (!o || !o.active || o.burned || o.isAlly) continue;
-      if (o.type === ENTITY.BULLET || o.type === ENTITY.CANNONBALL || o.type === ENTITY.CIVILIAN) continue;
-      var dx = x - o.x;
-      var dy = y - o.y;
-      var dSq = dx * dx + dy * dy;
-      if (dSq < bestSq) bestSq = dSq;
+  GameMap.prototype.spawnHonorGuard = function (hqX, hqY, lineOpts, flankGuards) {
+    var squad = {
+      volleyTimer: 1100 + Math.random() * 1200,
+      volleyInterval: 3400,
+      volleySpan: 1400,
+      phase: Math.random() * Math.PI * 2,
+      volleyId: 0,
+      volleyElapsed: 0,
+      volleyWindow: 0,
+      lastTickTime: -1
+    };
+    lineOpts.squad = squad;
+    this.spawnInfantrySquad(lineOpts);
+    for (var i = 0; i < flankGuards.length; i++) {
+      var fg = flankGuards[i];
+      var gx = hqX + fg.ox;
+      var gy = hqY + fg.oy;
+      var guard = this.spawnUnit(ENTITY.INFANTRY, gx, gy, fg.a, null, true);
+      guard.squad = squad;
+      guard.patrolOriginX = gx;
+      guard.patrolOriginY = gy;
+      guard.patrolPhase = squad.phase;
+      guard.lineIndex = i;
+      guard.squadLineDirX = fg.ldx;
+      guard.squadLineDirY = fg.ldy;
+      guard.squadVolleyOffset = fg.vo;
+      guard.lastVolleyFiredId = -1;
     }
-    return bestSq;
+    return squad;
   };
 
   // INVARIANT: HQ/VIP enemy clearance MUST derive from Math.max(CANNON_RANGE, vip.skirmishRange) + HQ_CANNON_SAFETY_MARGIN,
@@ -4396,11 +4342,8 @@
     this.hills.sort(function (a, b) { return b.height - a.height; });
   };
 
-  GameMap.prototype.spawnUnit = function (type, x, y, a, guarding, isAlly, isEscortCannon) {
+  GameMap.prototype.spawnUnit = function (type, x, y, a, guarding, isAlly) {
     var obj = new MapObject(type, x, y, a, guarding);
-    if (isEscortCannon && type === ENTITY.CANNON) {
-      obj.isEscortCannon = true;
-    }
     if (isAlly) {
       obj.isAlly = true;
       obj.v = 0.016;
@@ -4426,7 +4369,7 @@
     }
     if (!obj.isAlly) {
       if (type === ENTITY.WAGON) this.wagon_count += 1;
-      else if (type === ENTITY.CANNON && !obj.isEscortCannon) this.cannon_count += 1;
+      else if (type === ENTITY.CANNON) this.cannon_count += 1;
       else if (type === ENTITY.SHIP) this.ship_count += 1;
     }
     return obj;
@@ -4576,112 +4519,6 @@
     return spawnedSquads;
   };
 
-  var ESCORT_OX_CANNON_COUNTS = {
-    3: 1, // Boston Siege
-    4: 1, // Battle of Brooklyn
-    5: 1, // New York City
-    6: 1, // Princeton
-    7: 2, // Saratoga
-    8: 1, // Setauket By Night
-    9: 2, // Charleston
-    10: 3 // Yorktown
-  };
-
-  GameMap.prototype.initEscortOxCannons = function (roamingSquads, opts) {
-    this.escortOxCannons = [];
-    var count = ESCORT_OX_CANNON_COUNTS[this.levelIndex] || 0;
-    if (count <= 0 || !roamingSquads || roamingSquads.length === 0) return;
-    opts = opts || {};
-    var coastal = Boolean(opts.coastal || this.isCoastal);
-    var spawnX = coastal ? this.width * 0.42 : this.width * 0.5;
-    var spawnY = coastal ? this.height * 0.5 : this.height * 0.55;
-    var vip = this.vipEscort;
-    // INVARIANT: match clearEnemiesAroundVip so escort cannons never start inside skirmishRange.
-    var vipMinDist = Math.max(CANNON_RANGE, (vip && vip.skirmishRange) || 0) + HQ_CANNON_SAFETY_MARGIN;
-    var vipMinDistSq = vipMinDist * vipMinDist;
-    var spawnMinDistSq = 230 * 230;
-    var margin = 95;
-    var coastalMargin = 135;
-
-    // Shuffle copy of roaming squads so escort guns pick random infantry columns
-    var pool = roamingSquads.slice();
-    for (var i = pool.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = pool[i];
-      pool[i] = pool[j];
-      pool[j] = tmp;
-    }
-
-    // Prefer squads clear of player spawn and vipEscort
-    var eligible = [];
-    var fallback = [];
-    for (var k = 0; k < pool.length; k++) {
-      var sq = pool[k];
-      var sdx = sq.x - spawnX;
-      var sdy = sq.y - spawnY;
-      var clearSpawn = (sdx * sdx + sdy * sdy) >= spawnMinDistSq;
-      var clearVip = true;
-      if (vip) {
-        var vdx = sq.x - vip.x;
-        var vdy = sq.y - vip.y;
-        clearVip = (vdx * vdx + vdy * vdy) >= vipMinDistSq;
-      }
-      if (clearVip && clearSpawn) eligible.push(sq);
-      else if (clearVip) fallback.push(sq);
-    }
-    var ordered = eligible.concat(fallback);
-    if (ordered.length === 0) return;
-
-    for (var n = 0; n < count; n++) {
-      var chosen = ordered[n % ordered.length];
-      var cy = Utils.clamp(chosen.y, margin, this.height - margin);
-      var maxX = coastal ? Math.max(margin, this.shoreX(cy) - coastalMargin) : (this.width - margin);
-      var cx = Utils.clamp(chosen.x, margin, maxX);
-
-      // Keep clear of vipEscort after coastal/margin clamp
-      if (vip) {
-        var cdx = cx - vip.x;
-        var cdy = cy - vip.y;
-        if (cdx * cdx + cdy * cdy < vipMinDistSq) {
-          var ang = Math.atan2(cdy, cdx || 1);
-          cy = Utils.clamp(vip.y + Math.sin(ang) * (vipMinDist + 24), margin, this.height - margin);
-          maxX = coastal ? Math.max(margin, this.shoreX(cy) - coastalMargin) : (this.width - margin);
-          cx = Utils.clamp(vip.x + Math.cos(ang) * (vipMinDist + 24), margin, maxX);
-        }
-      }
-
-      var laneAngle = Math.random() * Math.PI * 2;
-      var patrolPhase = Math.random() * Math.PI * 2;
-      var ampA = 75 + Math.random() * 40;
-      var ampB = 34 + Math.random() * 20;
-      var dltX = ampA * Math.cos(patrolPhase);
-      var dltY = 2 * ampB * Math.cos(2 * patrolPhase);
-      var cosL = Math.cos(laneAngle);
-      var sinL = Math.sin(laneAngle);
-      var initVx = dltX * cosL - dltY * sinL;
-      var initVy = dltX * sinL + dltY * cosL;
-      var travelAngle = Math.atan2(-initVx, -initVy);
-
-      var cannon = this.spawnUnit(ENTITY.CANNON, cx, cy, travelAngle, null, false, true);
-      cannon.isEscortCannon = true;
-      cannon.oxDrawn = true;
-      cannon.isSled = false;
-      cannon.isWheeledLimber = true;
-      cannon.oxPhase = Math.random() * 6.28;
-      cannon.travelAngle = travelAngle;
-      cannon.v = 0;
-      cannon.patrolOriginX = cx;
-      cannon.patrolOriginY = cy;
-      cannon.patrolLaneAngle = laneAngle;
-      cannon.patrolAmpA = ampA;
-      cannon.patrolAmpB = ampB;
-      cannon.patrolPhase = patrolPhase;
-      cannon.patrolMoveSpeed = 0.017 + Math.random() * 0.004;
-      cannon.escortSquad = chosen.squad;
-      cannon.escortUnits = chosen.units;
-      this.escortOxCannons.push(cannon);
-    }
-  };
 
   GameMap.prototype.spawnAllies = function (count, anchors, opts) {
     if (!count || count <= 0 || !anchors || anchors.length === 0) return;
@@ -4992,58 +4829,6 @@
     return placed;
   };
 
-  GameMap.prototype.initPowderKegs = function (placedWagons) {
-    this.powderKegs = [];
-    var spawnX = this.width * 0.5;
-    var spawnY = this.height * 0.55;
-    var minSpawnDistSq = 155 * 155;
-    var chainCount = Math.min(3, placedWagons.length);
-
-    for (var ch = 0; ch < chainCount; ch++) {
-      // Pick spread-out wagons for 3 curving domino chains
-      var wIdx = Math.floor((ch * placedWagons.length) / chainCount);
-      var w = placedWagons[wIdx];
-      var baseAng = Math.atan2(w.y - spawnY, w.x - spawnX);
-      var count = (ch === 1) ? 5 : 4;
-      var spacing = 66;
-      var curveSign = (ch % 2 === 0) ? 1 : -1;
-      var startAng = baseAng + curveSign * 0.95;
-      var px = Utils.clamp(w.x + Math.cos(startAng) * 68, 70, this.width - 70);
-      var py = Utils.clamp(w.y + Math.sin(startAng) * 68, 70, this.height - 70);
-      var stepAng = startAng + curveSign * 1.15;
-
-      for (var i = 0; i < count; i++) {
-        var kx = px;
-        var ky = py;
-        // Nudge away from player spawn so player never starts inside a blast
-        var sdx = kx - spawnX;
-        var sdy = ky - spawnY;
-        var sdSq = sdx * sdx + sdy * sdy;
-        if (sdSq < minSpawnDistSq) {
-          var sd = Math.max(1, Math.sqrt(sdSq));
-          kx = spawnX + (sdx / sd) * 165;
-          ky = spawnY + (sdy / sd) * 165;
-        }
-        kx = Utils.clamp(kx, 60, this.width - 60);
-        ky = Utils.clamp(ky, 60, this.height - 60);
-
-        this.powderKegs.push({
-          x: kx,
-          y: ky,
-          hp: 1,
-          fuse: 0,
-          ignited: false,
-          exploded: false,
-          radius: 11
-        });
-
-        stepAng += curveSign * (0.28 + (i % 2) * 0.14);
-        px = Utils.clamp(kx + Math.cos(stepAng) * spacing, 70, this.width - 70);
-        py = Utils.clamp(ky + Math.sin(stepAng) * spacing, 70, this.height - 70);
-      }
-    }
-  };
-
   GameMap.prototype.sampleOxTrack = function (train, dist, out) {
     var total = train.totalLen;
     var d = ((dist % total) + total) % total;
@@ -5263,11 +5048,6 @@
       }
     }
 
-    // Level 1 (Lexington & Concord): curving black-powder keg domino chains near wagons
-    if (cfg.stream === 'concord' && placedWagons.length > 0) {
-      this.initPowderKegs(placedWagons);
-    }
-
     // Standalone cannons (e.g., Green Mountain Boys moving ox-sled artillery trains)
     if (cfg.standaloneCannons > 0) {
       if (this.levelIndex === 2 && cfg.objective === 'cannons' && cfg.standaloneCannons === 8) {
@@ -5294,9 +5074,8 @@
     }
 
     // Allied infantry squads (cohesive 1- or 2-rank firing lines, never count as goals)
-    var effectiveAllyCount = cfg.allyCount + (this.sparedKnoxBonus ? 2 : 0);
-    if (effectiveAllyCount > 0 && placedWagons.length > 0) {
-      this.spawnAllies(effectiveAllyCount, placedWagons, { coastal: coastal });
+    if (cfg.allyCount > 0 && placedWagons.length > 0) {
+      this.spawnAllies(cfg.allyCount, placedWagons, { coastal: coastal });
     }
 
     // Unified key-unit protection objectives (Level 4: Brooklyn barge, Level 7: Saratoga HQ tent)
@@ -5364,45 +5143,18 @@
         lossSubtitle: 'Your Continental field headquarters was destroyed.'
       };
       // Friendly Continental honor guard around Saratoga HQ tent (6 total: 4 eastward line + 1 N + 1 S)
-      var hqSquad = {
-        volleyTimer: 1100 + Math.random() * 1200,
-        volleyInterval: 3400,
-        volleySpan: 1400,
-        phase: Math.random() * Math.PI * 2,
-        volleyId: 0,
-        volleyElapsed: 0,
-        volleyWindow: 0,
-        lastTickTime: -1
-      };
-      this.spawnInfantrySquad({
+      this.spawnHonorGuard(bestHqX, bestHqY, {
         x: bestHqX + 54,
         y: bestHqY,
         size: 4,
         faceAngle: -Math.PI / 2,
         isAlly: true,
         spacing: 22,
-        rankGap: 18,
-        squad: hqSquad
-      });
-      var hqFlankGuards = [
+        rankGap: 18
+      }, [
         { ox: 0, oy: -46, a: 0,       ldx: 1, ldy: 0, vo: 40 },
         { ox: 0, oy: 46,  a: Math.PI, ldx: 1, ldy: 0, vo: 80 }
-      ];
-      for (var hqgi = 0; hqgi < hqFlankGuards.length; hqgi++) {
-        var hg = hqFlankGuards[hqgi];
-        var hgx = bestHqX + hg.ox;
-        var hgy = bestHqY + hg.oy;
-        var hqGuard = this.spawnUnit(ENTITY.INFANTRY, hgx, hgy, hg.a, null, true);
-        hqGuard.squad = hqSquad;
-        hqGuard.patrolOriginX = hgx;
-        hqGuard.patrolOriginY = hgy;
-        hqGuard.patrolPhase = hqSquad.phase;
-        hqGuard.lineIndex = hqgi;
-        hqGuard.squadLineDirX = hg.ldx;
-        hqGuard.squadLineDirY = hg.ldy;
-        hqGuard.squadVolleyOffset = hg.vo;
-        hqGuard.lastVolleyFiredId = -1;
-      }
+      ]);
     }
 
     // Roaming infantry grouped into cohesive 1- or 2-rank enemy squads
@@ -5414,12 +5166,11 @@
           allyTargets.push(this.objects[ati]);
         }
       }
-      var roamSquads = this.spawnRoamingSquads(roam, {
+      this.spawnRoamingSquads(roam, {
         coastal: coastal,
         faceTargets: allyTargets,
         coastalPad: 135
       });
-      this.initEscortOxCannons(roamSquads, { coastal: coastal });
     }
 
     // INVARIANT: post-pass guarantee for EVERY level with vipEscort (L4 barge 380px, L7 hq_tent 340px);
@@ -5690,13 +5441,6 @@
     ];
     this.signalClotheslineTriggered = false;
     this.signalHintTimer = 0;
-    this.strongSignalRead = false;
-    var coveY = this.height * 0.68;
-    this.roeCove = {
-      x: this.shoreX(coveY) + 85, // strictly east of Brewster's shoreX + 75 clamp
-      y: coveY,
-      radius: 95
-    };
 
     // 6 British patrol wagons/camps along the Setauket coastal road (8 inf each = 48)
     var roadYs = [250, 560, 1210, 1520];
@@ -5709,8 +5453,7 @@
     this.spawnCoastalEncampment(460, 1220, [-0.2, Math.PI * 0.6, Math.PI * 1.2], 8, 2);
 
     // Roaming British night watch squads on land (42 total; 48 + 42 = 90)
-    var setauketSquads = this.spawnRoamingSquads(42, { coastal: true, coastalPad: 155, targetSize: 7 });
-    this.initEscortOxCannons(setauketSquads, { coastal: true });
+    this.spawnRoamingSquads(42, { coastal: true, coastalPad: 155, targetSize: 7 });
 
     // 2 patrolling British armed sentry vessels offshore on Long Island Sound
     var sentryConfigs = [
@@ -5748,8 +5491,7 @@
         chAllyTargets.push(this.objects[cai]);
       }
     }
-    var chSquads = this.spawnRoamingSquads(44, { coastal: true, coastalPad: 155, targetSize: 8, faceTargets: chAllyTargets });
-    this.initEscortOxCannons(chSquads, { coastal: true });
+    this.spawnRoamingSquads(44, { coastal: true, coastalPad: 155, targetSize: 8, faceTargets: chAllyTargets });
 
     // 2 blockading British frigates offshore in Charleston Harbor (16 cannons + 2 ships = 18 goals!)
     var chShipConfigs = [
@@ -5761,24 +5503,58 @@
     }
   };
 
-  GameMap.prototype.isYorktownPhaseCleared = function (phase) {
-    for (var i = 0; i < this.objects.length; i++) {
-      var o = this.objects[i];
-      if (!o || o.isAlly || o.burned || o.isEscortCannon) continue;
-      if (o.yorktownPhase !== phase) continue;
-      if (o.type === ENTITY.WAGON || o.type === ENTITY.CANNON || o.type === ENTITY.SHIP) {
-        return false;
-      }
-    }
-    return true;
-  };
-
   GameMap.prototype.initBarrels = function () {
-    // 0 barrels on Level 0 (Boston Mobs) and Level 1 (Lexington & Concord uses remote's powderKegs domino chains)
-    if (this.levelIndex < 2 || this.levelIndex > 10) return;
+    // 0 barrels on Level 0 (Boston Mobs)
+    if (this.levelIndex < 1 || this.levelIndex > 10) return;
 
     var spawnX = this.width * 0.5;
     var spawnY = this.height * 0.55;
+
+    // Level 1 (Lexington & Concord): 3 curving domino chains using canonical ENTITY.BARREL
+    if (this.levelIndex === 1) {
+      var l1Wagons = [];
+      for (var wi = 0; wi < this.objects.length; wi++) {
+        var wo = this.objects[wi];
+        if (wo && !wo.isAlly && wo.type === ENTITY.WAGON) {
+          l1Wagons.push(wo);
+        }
+      }
+      if (l1Wagons.length === 0) return;
+      var minSpawnDistSq = 155 * 155;
+      var chainCount = Math.min(3, l1Wagons.length);
+      for (var ch = 0; ch < chainCount; ch++) {
+        var wIdx = Math.floor((ch * l1Wagons.length) / chainCount);
+        var w = l1Wagons[wIdx];
+        var baseAng = Math.atan2(w.y - spawnY, w.x - spawnX);
+        var count = (ch === 1) ? 5 : 4;
+        var spacing = 66;
+        var curveSign = (ch % 2 === 0) ? 1 : -1;
+        var startAng = baseAng + curveSign * 0.95;
+        var px = Utils.clamp(w.x + Math.cos(startAng) * 68, 70, this.width - 70);
+        var py = Utils.clamp(w.y + Math.sin(startAng) * 68, 70, this.height - 70);
+        var stepAng = startAng + curveSign * 1.15;
+        for (var ci = 0; ci < count; ci++) {
+          var kx = px;
+          var ky = py;
+          var sdx = kx - spawnX;
+          var sdy = ky - spawnY;
+          var sdSq = sdx * sdx + sdy * sdy;
+          if (sdSq < minSpawnDistSq) {
+            var sd = Math.max(1, Math.sqrt(sdSq));
+            kx = spawnX + (sdx / sd) * 165;
+            ky = spawnY + (sdy / sd) * 165;
+          }
+          kx = Utils.clamp(kx, 60, this.width - 60);
+          ky = Utils.clamp(ky, 60, this.height - 60);
+          this.spawnUnit(ENTITY.BARREL, kx, ky, 0, null, false);
+          stepAng += curveSign * (0.28 + (ci % 2) * 0.14);
+          px = Utils.clamp(kx + Math.cos(stepAng) * spacing, 70, this.width - 70);
+          py = Utils.clamp(ky + Math.sin(stepAng) * spacing, 70, this.height - 70);
+        }
+      }
+      return;
+    }
+
     var minSafeDistSq = 195 * 195;
     var targetClusters = (this.width >= 1800) ? 3 : 2;
     var placedCenters = [];
@@ -5789,7 +5565,7 @@
     var candidates = [];
     for (var i = 0; i < this.objects.length; i++) {
       var o = this.objects[i];
-      if (!o || o.isAlly || o.isEscortCannon || o.isSled) continue;
+      if (!o || o.isAlly || o.isSled) continue;
       if (o.type === ENTITY.WAGON || o.type === ENTITY.CANNON) {
         candidates.push({ x: o.x, y: o.y });
       }
@@ -5829,15 +5605,6 @@
         var adx = bx - ao.x;
         var ady = by - ao.y;
         if (adx * adx + ady * ady < minSafeDistSq) return false;
-      }
-      if (mapSelf.escortOxCannons && mapSelf.escortOxCannons.length > 0) {
-        for (var ei = 0; ei < mapSelf.escortOxCannons.length; ei++) {
-          var eo = mapSelf.escortOxCannons[ei];
-          if (!eo || eo.burned) continue;
-          var edx = bx - eo.x;
-          var edy = by - eo.y;
-          if (edx * edx + edy * edy < minSafeDistSq) return false;
-        }
       }
       if (mapSelf.oxTrains && mapSelf.oxTrains.length > 0) {
         for (var ti = 0; ti < mapSelf.oxTrains.length; ti++) {
@@ -5900,30 +5667,17 @@
     this.generateHills({ coastal: true, pad: 220, attempts: 180 });
     var campAnchors = [];
 
-    // 5 coastal siege redoubts overlooking the York River (Phase 1: 5 wagons + 20 cannons = 25 goals)
+    // 5 coastal siege redoubts overlooking the York River (5 wagons + 20 cannons = 25 goals)
     var redoubtYs = [290, 680, 1100, 1520, 1900];
-    var p1Start = this.objects.length;
     for (var ri = 0; ri < redoubtYs.length; ri++) {
       var ry = redoubtYs[ri];
       var rx = this.shoreX(ry) - 190 - (ri % 2) * 35;
       campAnchors.push(this.spawnCoastalEncampment(rx, ry, [-0.72, -0.24, 0.24, 0.72], 18, 2));
     }
-    for (var p1i = p1Start; p1i < this.objects.length; p1i++) {
-      if (this.objects[p1i].type === ENTITY.WAGON || this.objects[p1i].type === ENTITY.CANNON) {
-        this.objects[p1i].yorktownPhase = 1;
-      }
-    }
 
-    // 2 inland supply depots (Phase 2: 2 wagons + 8 cannons = 10 goals)
-    var p2Start = this.objects.length;
+    // 2 inland supply depots (2 wagons + 8 cannons = 10 goals)
     campAnchors.push(this.spawnCoastalEncampment(520, 660, [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5], 18, 3));
     campAnchors.push(this.spawnCoastalEncampment(580, 1540, [0.3, Math.PI * 0.7, Math.PI * 1.3, Math.PI * 1.7], 18, 3));
-    for (var p2i = p2Start; p2i < this.objects.length; p2i++) {
-      if (this.objects[p2i].type === ENTITY.WAGON || this.objects[p2i].type === ENTITY.CANNON) {
-        this.objects[p2i].yorktownPhase = 2;
-      }
-    }
-    this.yorktownPhase = 1;
 
     // Allied Continental siege lines well west of the York River shoreline (48 field allies)
     var allyCount = (cfg && typeof cfg.allyCount === 'number') ? cfg.allyCount : 0;
@@ -5958,17 +5712,7 @@
       lossSubtitle: "General Washington's command tent was overrun at Yorktown."
     };
     // Friendly Continental honor guard perimeter around Washington's tent (12 total: 8 double-rank east + 2 N + 2 S)
-    var washSquad = {
-      volleyTimer: 1100 + Math.random() * 1200,
-      volleyInterval: 3400,
-      volleySpan: 1400,
-      phase: Math.random() * Math.PI * 2,
-      volleyId: 0,
-      volleyElapsed: 0,
-      volleyWindow: 0,
-      lastTickTime: -1
-    };
-    this.spawnInfantrySquad({
+    this.spawnHonorGuard(bestWX, bestWY, {
       x: bestWX + 62,
       y: bestWY,
       size: 8,
@@ -5978,30 +5722,13 @@
       coastalMargin: 180,
       spacing: 23,
       rankGap: 18,
-      twoRanks: true,
-      squad: washSquad
-    });
-    var flankGuards = [
+      twoRanks: true
+    }, [
       { ox: -10, oy: -48, a: 0,       ldx: 1, ldy: 0, vo: 30 },
       { ox: 14,  oy: -48, a: 0,       ldx: 1, ldy: 0, vo: 90 },
       { ox: -10, oy: 48,  a: Math.PI, ldx: 1, ldy: 0, vo: 30 },
       { ox: 14,  oy: 48,  a: Math.PI, ldx: 1, ldy: 0, vo: 90 }
-    ];
-    for (var hgi = 0; hgi < flankGuards.length; hgi++) {
-      var wg = flankGuards[hgi];
-      var gxGuard = bestWX + wg.ox;
-      var gyGuard = bestWY + wg.oy;
-      var honorGuard = this.spawnUnit(ENTITY.INFANTRY, gxGuard, gyGuard, wg.a, null, true);
-      honorGuard.squad = washSquad;
-      honorGuard.patrolOriginX = gxGuard;
-      honorGuard.patrolOriginY = gyGuard;
-      honorGuard.patrolPhase = washSquad.phase;
-      honorGuard.lineIndex = hgi;
-      honorGuard.squadLineDirX = wg.ldx;
-      honorGuard.squadLineDirY = wg.ldy;
-      honorGuard.squadVolleyOffset = wg.vo;
-      honorGuard.lastVolleyFiredId = -1;
-    }
+    ]);
 
     // Roaming British infantry squads strictly on land (120 total; 126 + 120 = 246)
     var ytAllyTargets = [];
@@ -6010,8 +5737,7 @@
         ytAllyTargets.push(this.objects[yai]);
       }
     }
-    var ytSquads = this.spawnRoamingSquads(120, { coastal: true, coastalPad: 155, targetSize: 8, faceTargets: ytAllyTargets });
-    this.initEscortOxCannons(ytSquads, { coastal: true });
+    this.spawnRoamingSquads(120, { coastal: true, coastalPad: 155, targetSize: 8, faceTargets: ytAllyTargets });
     // INVARIANT: derive clearance from Math.max(CANNON_RANGE, vipEscort.skirmishRange) + HQ_CANNON_SAFETY_MARGIN
     // rather than hardcoded 290px (Washington's HQ skirmishRange is 360px).
     this.clearEnemiesAroundVip();
@@ -6026,8 +5752,7 @@
       { y: 1950, offsetX: 510, ampX: 54, ampY: 150, speed: 0.00021, phase: 0.9 }
     ];
     for (var si = 0; si < shipConfigs.length; si++) {
-      var ytShip = this.spawnPatrolShip(shipConfigs[si], si);
-      ytShip.yorktownPhase = 3;
+      this.spawnPatrolShip(shipConfigs[si], si);
     }
 
     // 2 allied French frigates blockading the outer Chesapeake flank (excluded from targets_total/ship_count)
@@ -6047,11 +5772,7 @@
     var self = this;
 
     // Deterministic PRNG so the Common layout stays handcrafted and consistent
-    var seed = 17740601;
-    function rand() {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    }
+    var rand = Utils.createRng(17740601);
 
     function traceOrganicBlob(cx, cy, rx, ry, rot, phase, amp) {
       var cosR = Math.cos(rot);
@@ -6370,11 +6091,7 @@
     var self = this;
 
     // Deterministic PRNG per level so scenery stays handcrafted and reproducible
-    var seed = (17750419 + (this.levelIndex + 2) * 9973 + w * 31 + h * 17) >>> 0;
-    function rand() {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    }
+    var rand = Utils.createRng(17750419 + (this.levelIndex + 2) * 9973 + w * 31 + h * 17);
 
     function landLimit(y, margin) {
       return isCoastal ? (self.shoreX(y) - (margin || 65)) : (w - 30);
@@ -7032,7 +6749,7 @@
         menuDifficultyBtn: 'menu-difficulty-button',
         menuTiltBtn: 'menu-tilt-button', hudBars: 'hud-bars', healthTrack: 'health-track',
         healthFill: 'health-fill', heatTrack: 'heat-track',
-        heatFill: 'heat-fill', altTrack: 'alt-track', altFill: 'alt-fill', hudStats: 'hud-stats',
+        heatFill: 'heat-fill', hudStats: 'hud-stats',
         tiltBtn: 'tilt-btn',
         muteBtn: 'mute-btn', pauseBtn: 'pause-btn',
         pauseOverlay: 'pause-overlay', resumeBtn: 'resume-btn', pauseRestartBtn: 'pause-restart-btn',
@@ -7156,8 +6873,10 @@
       this.controlsHint.classList.add('faded');
     },
 
-    setBackgroundInert: function (modalEl, isInert) {
-      var targets = [this.canvasEl, this.hudTop, this.menuButtons, this.fireButton];
+    setBackgroundInert: function (modalEl, isInert, keepInteractive) {
+      var targets = keepInteractive
+        ? [this.hudTop, this.menuButtons]
+        : [this.canvasEl, this.hudTop, this.menuButtons, this.fireButton];
       if (modalEl !== this.displayBox) {
         targets.push(this.displayBox);
       }
@@ -7172,12 +6891,13 @@
       }
     },
 
-    openModal: function (modalEl, primaryFocusEl) {
+    openModal: function (modalEl, primaryFocusEl, opts) {
       if (!this.activeModal && document.activeElement && document.activeElement !== document.body) {
         this.lastFocusedEl = document.activeElement;
       }
       this.activeModal = modalEl;
-      this.setBackgroundInert(modalEl, true);
+      var keepInteractive = Boolean(opts && opts.keepInteractive);
+      this.setBackgroundInert(modalEl, true, keepInteractive);
       if (primaryFocusEl && typeof primaryFocusEl.focus === 'function') {
         try { primaryFocusEl.focus(); } catch (_err) {}
       }
@@ -7563,7 +7283,8 @@
       this.display(html, 0, '#241b11', isWin ? 'summary victory' : 'summary');
       this.onTitleScreen = false;
       this.onPlayingOrPaused = false;
-      this._setChrome(false, null, false, false, false, false);
+      var showTouchFire = Boolean(isWin && typeof Input !== 'undefined' && Input.touchDetected && !(game && game.map && game.map.fireDisabled));
+      this._setChrome(false, null, false, showTouchFire, false, false);
       this.updateSensorButtons();
 
       var firstChoiceBtn = null;
@@ -7618,7 +7339,7 @@
         });
       }
 
-      this.openModal(this.displayBox, firstChoiceBtn || nextBtn || replayBtn);
+      this.openModal(this.displayBox, firstChoiceBtn || nextBtn || replayBtn, isWin ? { keepInteractive: true } : undefined);
     },
 
     updateFireButtonMode: function (fireDisabled) {
@@ -7703,16 +7424,6 @@
           this.fireRingProgress.classList.toggle('overheated', overheated);
         }
       }
-
-      var altPct = Math.round(Utils.clamp((typeof player.altitude === 'number' ? player.altitude : 0.38) * 100, 0, 100));
-      if (this.altFill && altPct !== this.lastAltPct) {
-        this.lastAltPct = altPct;
-        this.altFill.style.transform = 'scaleX(' + (altPct / 100).toFixed(3) + ')';
-        if (this.altTrack) {
-          this.altTrack.setAttribute('aria-valuenow', String(altPct));
-          this.altTrack.setAttribute('aria-valuetext', altPct <= 15 ? 'Low dive' : (altPct >= 80 ? 'High soar' : 'Cruise'));
-        }
-      }
     },
 
     updateStats: function (game) {
@@ -7773,8 +7484,21 @@
     updateDifficultyButtons: function (diff) {
       var preset = DIFFICULTY_PRESETS[diff] || DIFFICULTY_PRESETS.continental;
       var text = 'Difficulty: ' + preset.label;
-      if (this.menuDifficultyBtn) this.menuDifficultyBtn.textContent = text;
-      if (this.pauseDifficultyBtn) this.pauseDifficultyBtn.textContent = text;
+      var tip = preset.desc || '';
+      if (this.menuDifficultyBtn) {
+        this.menuDifficultyBtn.textContent = text;
+        if (tip) {
+          this.menuDifficultyBtn.title = tip;
+          this.menuDifficultyBtn.setAttribute('aria-label', text + ' \u2014 ' + tip);
+        }
+      }
+      if (this.pauseDifficultyBtn) {
+        this.pauseDifficultyBtn.textContent = text;
+        if (tip) {
+          this.pauseDifficultyBtn.title = tip;
+          this.pauseDifficultyBtn.setAttribute('aria-label', text + ' \u2014 ' + tip);
+        }
+      }
     },
 
     updateSensorButtons: function (canRequest, active) {
@@ -7844,15 +7568,12 @@
     viewW: 340,
     viewH: 480,
     lookDistance: LOOK_DISTANCE,
-    dragonScreenX: 170,
-    dragonScreenY: 420,
     getLookDistance: function (viewW, viewH) {
       var w = viewW || this.viewW || 340;
       var h = viewH || this.viewH || 480;
       return Utils.clamp(Math.ceil(Math.hypot(w, h) * 0.65), LOOK_DISTANCE, 1200);
     },
     titleBgGrad: null,
-    titleGlowGrad: null,
     safeInsets: { top: 0, right: 0, bottom: 0, left: 0 },
     titleDragonPalette: {
       body: '#24201c',
@@ -8013,8 +7734,6 @@
       this.viewW = this.cssW / this.scale;
       this.viewH = this.cssH / this.scale;
       this.lookDistance = this.getLookDistance(this.viewW, this.viewH);
-      this.dragonScreenX = this.viewW * 0.5;
-      this.dragonScreenY = this.viewH - Math.min(100, Math.max(66, this.viewH * 0.16));
 
       if (this.ctx) {
         this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -8043,12 +7762,6 @@
         bg.addColorStop(0.7, '#d9c89f');
         bg.addColorStop(1, '#b69f70');
         this.titleBgGrad = bg;
-
-        var gl = this.ctx.createRadialGradient(cx, cy - 8 * s, 12 * s, cx, cy - 8 * s, 120 * s);
-        gl.addColorStop(0, 'rgba(245, 214, 123, 0.28)');
-        gl.addColorStop(0.6, 'rgba(218, 178, 92, 0.08)');
-        gl.addColorStop(1, 'rgba(218, 178, 92, 0)');
-        this.titleGlowGrad = gl;
 
         var mist = this.ctx.createLinearGradient(0, 0, 0, this.cssH);
         mist.addColorStop(0, 'rgba(255, 226, 198, 0.22)');
@@ -8558,21 +8271,35 @@
       ctx.restore();
     },
 
-    drawFlames: function (ctx, fireSize, isNight) {
+    playerFlamePalette: {
+      flickFreq1: 0.028, flickFreq2: 0.037, glowAlpha: 0.42,
+      outer: '#e8590c', outerAlpha: 0.52,
+      mid: '#ff922b',   midAlpha: 0.68,
+      core: '#fff3bf',  coreAlpha: 0.84
+    },
+
+    enemyFlamePalette: {
+      flickFreq1: 0.031, flickFreq2: 0.041, glowAlpha: 0.36,
+      outer: '#a61e22', outerAlpha: 0.56,
+      mid: '#f08c00',   midAlpha: 0.72,
+      core: '#fff099',  coreAlpha: 0.86
+    },
+
+    drawFlamePlume: function (ctx, fireSize, isNight, pal) {
       if (fireSize <= 10) return;
       var tipY = -9 - fireSize * 0.84;
       var midY = -9 - fireSize * 0.42;
       var outerHalfW = fireSize * 0.56;
       var innerHalfW = fireSize * 0.28;
-      var flick1 = REDUCED_MOTION ? 0 : Math.sin(this.animTime * 0.028) * fireSize * 0.08;
-      var flick2 = REDUCED_MOTION ? 0 : Math.cos(this.animTime * 0.037) * fireSize * 0.06;
+      var flick1 = REDUCED_MOTION ? 0 : Math.sin(this.animTime * pal.flickFreq1) * fireSize * 0.08;
+      var flick2 = REDUCED_MOTION ? 0 : Math.cos(this.animTime * pal.flickFreq2) * fireSize * 0.06;
       if (isNight && this.glowSprites) {
-        this.drawGlow(ctx, this.glowSprites.warm, 0, midY, fireSize * 1.18, 0.42);
+        this.drawGlow(ctx, this.glowSprites.warm, 0, midY, fireSize * 1.18, pal.glowAlpha);
       }
 
-      // Outer ragged orange plume (multi-lobed organic teardrop)
-      ctx.globalAlpha = 0.52;
-      ctx.fillStyle = '#e8590c';
+      // Outer ragged plume (multi-lobed organic teardrop)
+      ctx.globalAlpha = pal.outerAlpha;
+      ctx.fillStyle = pal.outer;
       ctx.beginPath();
       ctx.moveTo(0, -9);
       ctx.quadraticCurveTo(outerHalfW * 0.92, midY - fireSize * 0.06, outerHalfW * 0.72 + flick1 * 0.6, tipY + fireSize * 0.14);
@@ -8582,9 +8309,9 @@
       ctx.closePath();
       ctx.fill();
 
-      // Middle bright amber lobe
-      ctx.globalAlpha = 0.68;
-      ctx.fillStyle = '#ff922b';
+      // Middle bright lobe
+      ctx.globalAlpha = pal.midAlpha;
+      ctx.fillStyle = pal.mid;
       ctx.beginPath();
       ctx.moveTo(0, -9);
       ctx.quadraticCurveTo(outerHalfW * 0.58, midY, outerHalfW * 0.38 - flick2 * 0.5, tipY + fireSize * 0.18);
@@ -8593,9 +8320,9 @@
       ctx.closePath();
       ctx.fill();
 
-      // White-gold hot core teardrop
-      ctx.globalAlpha = 0.84;
-      ctx.fillStyle = '#fff3bf';
+      // Hot core teardrop
+      ctx.globalAlpha = pal.coreAlpha;
+      ctx.fillStyle = pal.core;
       ctx.beginPath();
       ctx.moveTo(0, -9);
       ctx.quadraticCurveTo(innerHalfW * 0.95, midY + fireSize * 0.08, flick2 * 0.3, tipY + fireSize * 0.28);
@@ -8605,51 +8332,12 @@
       ctx.globalAlpha = 1;
     },
 
+    drawFlames: function (ctx, fireSize, isNight) {
+      this.drawFlamePlume(ctx, fireSize, isNight, this.playerFlamePalette);
+    },
+
     drawEnemyFlames: function (ctx, fireSize, isNight) {
-      if (fireSize <= 10) return;
-      var tipY = -9 - fireSize * 0.84;
-      var midY = -9 - fireSize * 0.42;
-      var outerHalfW = fireSize * 0.56;
-      var innerHalfW = fireSize * 0.28;
-      var flick1 = REDUCED_MOTION ? 0 : Math.sin(this.animTime * 0.031) * fireSize * 0.08;
-      var flick2 = REDUCED_MOTION ? 0 : Math.cos(this.animTime * 0.041) * fireSize * 0.06;
-      if (isNight && this.glowSprites) {
-        this.drawGlow(ctx, this.glowSprites.warm, 0, midY, fireSize * 1.18, 0.36);
-      }
-
-      // Outer deep crimson plume
-      ctx.globalAlpha = 0.56;
-      ctx.fillStyle = '#a61e22';
-      ctx.beginPath();
-      ctx.moveTo(0, -9);
-      ctx.quadraticCurveTo(outerHalfW * 0.92, midY - fireSize * 0.06, outerHalfW * 0.72 + flick1 * 0.6, tipY + fireSize * 0.14);
-      ctx.quadraticCurveTo(outerHalfW * 0.34, tipY + fireSize * 0.04, flick2, tipY - fireSize * 0.08);
-      ctx.quadraticCurveTo(-outerHalfW * 0.34, tipY + fireSize * 0.06, -outerHalfW * 0.72 + flick1 * 0.6, tipY + fireSize * 0.16);
-      ctx.quadraticCurveTo(-outerHalfW * 0.92, midY - fireSize * 0.06, 0, -9);
-      ctx.closePath();
-      ctx.fill();
-
-      // Middle sulfur-amber lobe
-      ctx.globalAlpha = 0.72;
-      ctx.fillStyle = '#f08c00';
-      ctx.beginPath();
-      ctx.moveTo(0, -9);
-      ctx.quadraticCurveTo(outerHalfW * 0.58, midY, outerHalfW * 0.38 - flick2 * 0.5, tipY + fireSize * 0.18);
-      ctx.quadraticCurveTo(flick1 * 0.5, tipY + fireSize * 0.04, -outerHalfW * 0.38 - flick2 * 0.5, tipY + fireSize * 0.18);
-      ctx.quadraticCurveTo(-outerHalfW * 0.58, midY, 0, -9);
-      ctx.closePath();
-      ctx.fill();
-
-      // Pale gold hot core
-      ctx.globalAlpha = 0.86;
-      ctx.fillStyle = '#fff099';
-      ctx.beginPath();
-      ctx.moveTo(0, -9);
-      ctx.quadraticCurveTo(innerHalfW * 0.95, midY + fireSize * 0.08, flick2 * 0.3, tipY + fireSize * 0.28);
-      ctx.quadraticCurveTo(-innerHalfW * 0.95, midY + fireSize * 0.08, 0, -9);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 1;
+      this.drawFlamePlume(ctx, fireSize, isNight, this.enemyFlamePalette);
     },
 
     drawMapObject: function (ctx, o, alpha, mood, isGoal, enemyFaction) {
@@ -10790,21 +10478,6 @@
         ctx.fillRect(0, 0, this.cssW, this.cssH);
         ctx.restore();
       }
-
-      // Subtle amber/smoke canopy-cover edge cue (Level 7 Saratoga pine ambush)
-      if (me.inCanopyCover) {
-        var cPulse = REDUCED_MOTION ? 0.5 : (0.5 + 0.5 * Math.sin(this.animTime * 0.005));
-        ctx.save();
-        var cGrad = ctx.createRadialGradient(
-          this.cssW * 0.5, this.cssH * 0.5, Math.min(this.cssW, this.cssH) * 0.28,
-          this.cssW * 0.5, this.cssH * 0.5, Math.max(this.cssW, this.cssH) * 0.65
-        );
-        cGrad.addColorStop(0, 'rgba(60, 42, 24, 0)');
-        cGrad.addColorStop(1, 'rgba(92, 56, 26, ' + (0.16 + 0.07 * cPulse).toFixed(3) + ')');
-        ctx.fillStyle = cGrad;
-        ctx.fillRect(0, 0, this.cssW, this.cssH);
-        ctx.restore();
-      }
     },
 
     drawJoystick: function (ctx, joy) {
@@ -11348,8 +11021,6 @@
       } else {
         pivotY = effViewH - Math.min(100, Math.max(66, effViewH * 0.16));
       }
-      this.dragonScreenX = pivotX;
-      this.dragonScreenY = pivotY;
 
       // Drift parallax clouds
       if (!REDUCED_MOTION && map.state === MAP_STATE.PLAYING) {
@@ -11445,11 +11116,6 @@
       // Level 2 snow-packed timber sled tracks under Knox's ox-sled artillery trains
       if (map.oxTrains && map.oxTrains.length > 0) {
         this.drawOxTrainTracks(ctx, map);
-      }
-
-      // Level 1 black-powder keg domino chains
-      if (map.powderKegs && map.powderKegs.length > 0) {
-        this.drawPowderKegs(ctx, map, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy);
       }
 
       // Friendly Setauket landmarks (Anna Smith Strong's clothesline, Austin Roe's lantern, Caleb Brewster's boat)
@@ -11551,12 +11217,9 @@
         ctx.restore();
       }
 
-      // Post-dim emissive pass for lit signal bonfire flames & ignited powder keg sparks
+      // Post-dim emissive pass for lit signal bonfire flames
       if (map.signalBonfires && map.signalBonfires.length > 0) {
         this.drawSignalBonfireEmissives(ctx, map);
-      }
-      if (map.powderKegs && map.powderKegs.length > 0) {
-        this.drawPowderKegEmissives(ctx, map, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy);
       }
 
       // Black-powder pickups dropped by destroyed wagons (above bonfire flares, map objects, clouds, smoke, and mood dim layer)
@@ -11613,34 +11276,6 @@
           minDist: 110,
           label: 'DH'
         });
-      }
-
-      // L8 (Setauket By Night): Offshore Roe's Cove extraction beacon for Brewster
-      if (map.roeCove) {
-        var rc = map.roeCove;
-        var rcWatchCleared = (map.wagon_count + map.ship_count > 0) &&
-                             (map.wagons_burned_count + map.ships_sunk_count >= map.wagon_count + map.ship_count);
-        var rcActive = Boolean(rcWatchCleared || map.strongSignalRead);
-        if (rcActive) {
-          var rcPulse = REDUCED_MOTION ? 0.65 : (0.5 + 0.5 * Math.sin(this.animTime * 0.005));
-          ctx.save();
-          ctx.strokeStyle = 'rgba(110, 224, 147, ' + (0.42 + rcPulse * 0.42).toFixed(3) + ')';
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([7, 6]);
-          ctx.beginPath();
-          ctx.arc(rc.x, rc.y, rc.radius * (0.92 + rcPulse * 0.08), 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.restore();
-          this.drawGoalArrow(ctx, meX, meY, camA, rc, alpha, {
-            leftColor: '#74c0fc',
-            rightColor: '#1b4f72',
-            textColor: '#d0ebff',
-            radius: 84,
-            minDist: 120,
-            label: 'COVE'
-          });
-        }
       }
 
       // Emerald compass chevron pointing to key defense objective (VIP / Brewster)
@@ -11752,42 +11387,6 @@
           ctx.arc(rw.x, rw.y, rw.r * 0.72, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(245, 200, 75, ' + (0.48 * rwAlpha).toFixed(3) + ')';
           ctx.lineWidth = Math.max(1, 3 * (1 - rwFrac * 0.6));
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Crisp pale-cyan/ivory double crescent wing-gust arc sweeping outward
-      if (me.gustWave) {
-        var gw = me.gustWave;
-        var gwFrac = Utils.clamp(gw.age / gw.dur, 0, 1);
-        var gwAlpha = (1 - gwFrac) * (1 - gwFrac * 0.2);
-        var gwR = gw.r;
-        var gwHalfSpan = Math.PI * 0.36;
-        ctx.save();
-        ctx.translate(gw.x, gw.y);
-        ctx.rotate(-gw.a);
-        ctx.lineCap = 'round';
-
-        // Outer symmetric wing-gust crescent arcs (left & right sweep)
-        ctx.strokeStyle = 'rgba(227, 250, 252, ' + (0.88 * gwAlpha).toFixed(3) + ')';
-        ctx.lineWidth = Math.max(1.5, 5.5 * (1 - gwFrac * 0.65));
-        ctx.beginPath();
-        ctx.arc(0, 0, gwR, -gwHalfSpan, gwHalfSpan);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, gwR, Math.PI - gwHalfSpan, Math.PI + gwHalfSpan);
-        ctx.stroke();
-
-        // Inner ivory/pale-cyan trailing crescent arcs
-        if (gwR > 30) {
-          ctx.strokeStyle = 'rgba(180, 236, 245, ' + (0.58 * gwAlpha).toFixed(3) + ')';
-          ctx.lineWidth = Math.max(1.0, 3.0 * (1 - gwFrac * 0.6));
-          ctx.beginPath();
-          ctx.arc(0, 0, gwR * 0.72, -gwHalfSpan * 0.85, gwHalfSpan * 0.85);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(0, 0, gwR * 0.72, Math.PI - gwHalfSpan * 0.85, Math.PI + gwHalfSpan * 0.85);
           ctx.stroke();
         }
         ctx.restore();
@@ -12079,114 +11678,6 @@
       ctx.restore();
     },
 
-    drawPowderKegs: function (ctx, map, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy) {
-      var kegs = map.powderKegs;
-      if (!kegs || kegs.length === 0) return;
-      ctx.save();
-      for (var i = 0; i < kegs.length; i++) {
-        var k = kegs[i];
-        if (k.exploded) continue;
-        if (!this.inFrustum(k.x, k.y, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy, 24)) {
-          continue;
-        }
-        ctx.save();
-        ctx.translate(k.x, k.y);
-        // Ground shadow
-        ctx.fillStyle = 'rgba(20, 14, 8, 0.28)';
-        ctx.beginPath();
-        ctx.ellipse(2.5, 3.5, 11.5, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Pulsing ignition warning halo when fuse is lit
-        if (k.ignited) {
-          var pulse = REDUCED_MOTION ? 0.65 : (0.5 + 0.5 * Math.sin(this.animTime * 0.04));
-          ctx.fillStyle = 'rgba(255, 130, 32, ' + (0.28 + pulse * 0.34).toFixed(3) + ')';
-          ctx.beginPath();
-          ctx.arc(0, 0, 16 + pulse * 5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Wooden coopered barrel body
-        ctx.fillStyle = '#7a4a24';
-        ctx.strokeStyle = '#361e0c';
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.arc(0, 0, k.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Inner stave ring highlight
-        ctx.fillStyle = '#996032';
-        ctx.beginPath();
-        ctx.arc(-1, -1, k.radius - 2.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Dark iron hoops
-        ctx.strokeStyle = '#2b3035';
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        ctx.arc(0, 0, k.radius - 1.2, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Tiny red-amber black-powder hazard diamond
-        ctx.fillStyle = k.ignited ? '#ffec99' : '#d9480f';
-        ctx.strokeStyle = '#3b1508';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(0, -4.6);
-        ctx.lineTo(4.2, 0);
-        ctx.lineTo(0, 4.6);
-        ctx.lineTo(-4.2, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Fizzing orange fuse spark on top when ignited
-        if (k.ignited) {
-          var sPulse = REDUCED_MOTION ? 1 : (0.7 + Math.random() * 0.7);
-          ctx.fillStyle = '#ff922b';
-          ctx.beginPath();
-          ctx.arc(2, -5, 3.6 * sPulse, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#fff3bf';
-          ctx.beginPath();
-          ctx.arc(2, -5, 1.8 * sPulse, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-      ctx.restore();
-    },
-
-    drawPowderKegEmissives: function (ctx, map, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy) {
-      var kegs = map.powderKegs;
-      if (!kegs || kegs.length === 0) return;
-      for (var i = 0; i < kegs.length; i++) {
-        var k = kegs[i];
-        if (!k.ignited || k.exploded) continue;
-        if (!this.inFrustum(k.x, k.y, meX, meY, camCos, camSin, minRight, maxRight, minSy, maxSy, 24)) {
-          continue;
-        }
-        ctx.save();
-        ctx.translate(k.x, k.y);
-        var pulse = REDUCED_MOTION ? 0.65 : (0.5 + 0.5 * Math.sin(this.animTime * 0.04));
-        ctx.fillStyle = 'rgba(255, 130, 32, ' + (0.24 + pulse * 0.30).toFixed(3) + ')';
-        ctx.beginPath();
-        ctx.arc(0, 0, 16 + pulse * 5, 0, Math.PI * 2);
-        ctx.fill();
-        var sPulse = REDUCED_MOTION ? 1 : (0.7 + Math.random() * 0.7);
-        ctx.fillStyle = '#ff922b';
-        ctx.beginPath();
-        ctx.arc(2, -5, 3.6 * sPulse, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fff3bf';
-        ctx.beginPath();
-        ctx.arc(2, -5, 1.8 * sPulse, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    },
-
     drawWindVane: function (ctx, map) {
       var w = map.wind;
       if (!w) return;
@@ -12436,10 +11927,6 @@
     wakeLockWanted: false,
     wakeLockPending: false,
 
-    // Tail-whip wing gust trigger state
-    lastLeftTapTime: 0,
-    lastRightTapTime: 0,
-    pendingWingGust: false,
     lastRestartPromptMs: 0,
 
     init: function (game) {
@@ -12454,34 +11941,18 @@
         var targetTag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
         var isButton = (targetTag === 'BUTTON');
         var isPlaying = Boolean(game.map && game.map.state === MAP_STATE.PLAYING);
+        var isVictory = Boolean(game.map && game.map.state === MAP_STATE.VICTORY);
         var isGameKey = (
           code === KEYS.LEFT || code === KEYS.RIGHT || code === KEYS.UP || code === KEYS.DOWN ||
           code === KEYS.SPACE || code === KEYS.W || code === KEYS.A || code === KEYS.S || code === KEYS.D
         );
-        if (isGameKey && (isPlaying || !isButton)) {
+        if (isGameKey && (isPlaying || isVictory || !isButton)) {
           e.preventDefault();
         }
         Sound.unlock();
 
         // Single-press actions
         if (!self.keys[code]) {
-          if (isPlaying && (code === KEYS.LEFT || code === KEYS.A)) {
-            var nowLeft = performance.now();
-            if (nowLeft - self.lastLeftTapTime <= 280) {
-              self.pendingWingGust = true;
-              self.lastLeftTapTime = 0;
-            } else {
-              self.lastLeftTapTime = nowLeft;
-            }
-          } else if (isPlaying && (code === KEYS.RIGHT || code === KEYS.D)) {
-            var nowRight = performance.now();
-            if (nowRight - self.lastRightTapTime <= 280) {
-              self.pendingWingGust = true;
-              self.lastRightTapTime = 0;
-            } else {
-              self.lastRightTapTime = nowRight;
-            }
-          }
           if (code === KEYS.P || code === KEYS.ESC) {
             if (code === KEYS.ESC && HUD.isLevelSelectOpen()) {
               e.preventDefault();
@@ -12493,9 +11964,8 @@
             if (game.map) {
               var st = game.map.state;
               var isEnd = (st === MAP_STATE.DEFEAT || st === MAP_STATE.VICTORY ||
-                           st === MAP_STATE.DEFEAT_LAST_FRAME || st === MAP_STATE.VICTORY_LAST_FRAME);
-              if (st === MAP_STATE.VICTORY_LAST_FRAME ||
-                  (st === MAP_STATE.VICTORY && !game.victoryCardShown)) {
+                           st === MAP_STATE.DEFEAT_LAST_FRAME);
+              if (st === MAP_STATE.VICTORY && !game.victoryCardShown) {
                 // Ignore R during the delayed victory free-flight beat
               } else if (st === MAP_STATE.PLAYING) {
                 var nowR = Utils.now();
@@ -12553,6 +12023,14 @@
 
       window.addEventListener('keyup', function (e) {
         var code = e.keyCode || e.which;
+        var isFlying = Boolean(game.map && (game.map.state === MAP_STATE.PLAYING || game.map.state === MAP_STATE.VICTORY));
+        var isGameKey = (
+          code === KEYS.LEFT || code === KEYS.RIGHT || code === KEYS.UP || code === KEYS.DOWN ||
+          code === KEYS.SPACE || code === KEYS.W || code === KEYS.A || code === KEYS.S || code === KEYS.D
+        );
+        if (isGameKey && isFlying) {
+          e.preventDefault();
+        }
         self.keys[code] = false;
       });
 
@@ -12568,9 +12046,11 @@
           e.preventDefault();
           self.touchDetected = true;
           HUD.updateControlsHint(true, game.map && game.map.fireDisabled);
-          if (game.map && game.map.state === MAP_STATE.PLAYING) {
+          if (game.map && (game.map.state === MAP_STATE.PLAYING || game.map.state === MAP_STATE.VICTORY)) {
             HUD.updateFireButtonMode(game.map.fireDisabled);
-            HUD.fireButton.classList.add('visible');
+            if (!(game.map.state === MAP_STATE.VICTORY && game.map.fireDisabled)) {
+              HUD.fireButton.classList.add('visible');
+            }
           }
         }
         Sound.unlock();
@@ -12580,7 +12060,7 @@
           return;
         }
 
-        if (!game.map || game.map.state !== MAP_STATE.PLAYING) return;
+        if (!game.map || (game.map.state !== MAP_STATE.PLAYING && game.map.state !== MAP_STATE.VICTORY)) return;
         if (self.joystick.active) return;
 
         self.joystick.active = true;
@@ -12899,11 +12379,6 @@
       var speedInput = kbSpeed !== 0 ? kbSpeed : (this.joystick.active ? joySpeed : tilt.speed);
       me.altitudeInput = Utils.clamp(speedInput, -1, 1);
 
-      // Sharp banking reversal triggers Tail-Whip Wing Gust
-      if (Math.abs(turnInput) > 0.7 && turnInput * me.da < -0.0011) {
-        this.pendingWingGust = true;
-      }
-
       // Smooth aerodynamic steering & damping
       if (Math.abs(turnInput) > 0.01) {
         me.da = Utils.clamp(me.da + turnInput * me.dda * dt, -me.max_da, me.max_da);
@@ -12993,7 +12468,6 @@
     this.maxFriendlyFire = (DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.continental).maxFF;
     this.friendlyFireCooldown = 0;
     this.timeElapsed = 0;
-    this.sparedKnox = false;
     this.dragonsSlain = 0;
 
     // Game juice timers
@@ -13040,7 +12514,7 @@
         return map.cannon_count > 0 && map.cannons_burned_count >= map.cannon_count;
       };
       map.is_goal = function (obj) {
-        return !obj.isAlly && !obj.burned && !obj.isEscortCannon && obj.type === ENTITY.CANNON;
+        return !obj.isAlly && !obj.burned && obj.type === ENTITY.CANNON;
       };
       map.countTargets();
     } else if (objType === 'wagons_cannons') {
@@ -13050,21 +12524,14 @@
         return total > 0 && done >= total;
       };
       map.is_goal = function (obj) {
-        return !obj.isAlly && !obj.burned && !obj.isEscortCannon && (obj.type === ENTITY.WAGON || obj.type === ENTITY.CANNON);
+        return !obj.isAlly && !obj.burned && (obj.type === ENTITY.WAGON || obj.type === ENTITY.CANNON);
       };
       map.countTargets();
     } else if (objType === 'wagons_ships') {
       map.win_condition = function () {
         var total = map.wagon_count + map.ship_count;
         var done = map.wagons_burned_count + map.ships_sunk_count;
-        var watchCleared = total > 0 && done >= total;
-        if (!watchCleared) return false;
-        if (map.roeCove && map.brewsterBoat && !map.brewsterBoat.sunk) {
-          var bdx = map.brewsterBoat.x - map.roeCove.x;
-          var bdy = map.brewsterBoat.y - map.roeCove.y;
-          return (bdx * bdx + bdy * bdy) <= (map.roeCove.radius * map.roeCove.radius);
-        }
-        return true;
+        return total > 0 && done >= total;
       };
       map.is_goal = function (obj) {
         return !obj.isAlly && !obj.burned && (obj.type === ENTITY.WAGON || obj.type === ENTITY.SHIP);
@@ -13077,7 +12544,7 @@
         return total > 0 && done >= total;
       };
       map.is_goal = function (obj) {
-        return !obj.isAlly && !obj.burned && !obj.isEscortCannon && (obj.type === ENTITY.CANNON || obj.type === ENTITY.SHIP);
+        return !obj.isAlly && !obj.burned && (obj.type === ENTITY.CANNON || obj.type === ENTITY.SHIP);
       };
       map.countTargets();
     } else if (objType === 'yorktown') {
@@ -13087,7 +12554,7 @@
         return totalGoals > 0 && burnedGoals >= totalGoals;
       };
       map.is_goal = function (obj) {
-        return !obj.isAlly && !obj.burned && !obj.isEscortCannon && (
+        return !obj.isAlly && !obj.burned && (
           obj.type === ENTITY.SHIP ||
           obj.type === ENTITY.CANNON ||
           obj.type === ENTITY.WAGON
@@ -13127,8 +12594,12 @@
       var baseDrain = (typeof this.me.base_fire_drain_rate === 'number') ? this.me.base_fire_drain_rate : (1 / 1400);
       this.me.fire_drain_rate = baseDrain * preset.drainMult;
       var baseRecharge = (typeof this.me.base_fire_recharge_rate === 'number') ? this.me.base_fire_recharge_rate : (1 / 1800);
-      var isWinter = Boolean(this.map && this.map.levelConfig && this.map.levelConfig.mood === 'winter');
-      this.me.fire_recharge_rate = isWinter ? baseRecharge * 1.25 : baseRecharge;
+      this.me.fire_recharge_rate = baseRecharge;
+    }
+    if (this.map) {
+      var baseCdScale = (typeof this.map.baseCooldownScale === 'number') ? this.map.baseCooldownScale : 1.0;
+      this.map.cooldownScale = baseCdScale * (preset.cooldownMult || 1.0);
+      this.map.pickupMult = (typeof preset.pickupMult === 'number') ? preset.pickupMult : 1.0;
     }
     if (typeof HUD !== 'undefined' && HUD.updateDifficultyButtons) {
       HUD.updateDifficultyButtons(this.difficulty);
@@ -13195,99 +12666,6 @@
     }
   };
 
-  Game.prototype.triggerWingGust = function () {
-    var map = this.map;
-    var me = this.me;
-    if (!map || map.state !== MAP_STATE.PLAYING || !me) return;
-    if (me.gustCooldown > 0) return;
-
-    me.gustCooldown = 2400;
-    me.gustWave = { x: me.x, y: me.y, a: me.a, age: 0, dur: 380, r: 22, maxR: 135 };
-    this.shakeTimer = Math.max(this.shakeTimer, 70);
-    this.shakeIntensity = Math.max(this.shakeIntensity, 1.6);
-    Sound.playWingGust();
-
-    var isLevel0 = Boolean(map.fireDisabled || (map.levelConfig && map.levelConfig.objective === 'intimidate'));
-    var isIntimidate = Boolean(map.levelConfig && map.levelConfig.objective === 'intimidate');
-    var gustProjRSq = 135 * 135;
-    var gustUnitRSq = 125 * 125;
-    var gustSmokeRSq = 145 * 145;
-    var scatteredAny = false;
-
-    var objs = map.objects;
-    for (var i = 0; i < objs.length; i++) {
-      var o = objs[i];
-      if (!o || !o.active) continue;
-      var dx = o.x - me.x;
-      var dy = o.y - me.y;
-      var dSq = dx * dx + dy * dy;
-
-      if ((o.type === ENTITY.CANNONBALL || o.type === ENTITY.BULLET) && !o.fromAlly && dSq <= gustProjRSq) {
-        var pDist = Math.sqrt(dSq) || 1;
-        var pnx = dx / pDist;
-        var pny = dy / pDist;
-        if (o.type === ENTITY.CANNONBALL) {
-          o.dx = -o.dx * 1.15;
-          o.dy = -o.dy * 1.15;
-          o.fromAlly = true;
-          o.grazePending = false;
-          this.addScore(50);
-          Particles.spawnSpark(o.x, o.y, '#e3fafc', 7);
-          Particles.spawnText(o.x, o.y - 14, 'DEFLECT! +50', '#c5f6fa', 1.0);
-        } else {
-          o.active = false;
-          Particles.spawnSmoke(o.x, o.y, pnx * 0.08, pny * 0.08, 3.2, 220, true);
-        }
-        continue;
-      }
-
-      if (dSq > gustUnitRSq) continue;
-      var uDist = Math.sqrt(dSq) || 1;
-      var unx = dx / uDist;
-      var uny = dy / uDist;
-
-      if (!o.isAlly && !o.burned && o.type === ENTITY.INFANTRY) {
-        o.x += unx * 18;
-        o.y += uny * 18;
-        o.cooldown = (o.cooldown || 0) + 900;
-        Particles.spawnSpark(o.x, o.y, '#e3fafc', 3);
-        scatteredAny = true;
-      } else if (isLevel0 && o.type === ENTITY.CIVILIAN && !o.intimidated && !o.burned) {
-        o.intimidated = true;
-        o.v = 0.095;
-        o.a = Math.atan2(-dx, -dy);
-        map.civilians_intimidated += 1;
-        if (isIntimidate) {
-          map.targets_burned = Math.min(map.targets_total, map.civilians_intimidated);
-        }
-        this.addScore(25);
-        Particles.spawnSpark(o.x, o.y, '#e3fafc', 4);
-        Particles.spawnText(o.x, o.y - 12, '! +25', '#e3fafc', 0.9);
-        scatteredAny = true;
-      }
-    }
-
-    // Clear nearby smoke & powder puffs radially outward
-    if (Particles.items && Particles.items.length > 0) {
-      for (var pi = 0; pi < Particles.items.length; pi++) {
-        var pt = Particles.items[pi];
-        if (!pt || (pt.kind !== 'smoke' && pt.kind !== 'powder')) continue;
-        var sdx = pt.x - me.x;
-        var sdy = pt.y - me.y;
-        var sdSq = sdx * sdx + sdy * sdy;
-        if (sdSq <= gustSmokeRSq) {
-          var sDist = Math.sqrt(sdSq) || 1;
-          pt.vx += (sdx / sDist) * 0.25;
-          pt.vy += (sdy / sDist) * 0.25;
-        }
-      }
-    }
-
-    if (scatteredAny) {
-      Sound.playScatter();
-    }
-  };
-
   Game.prototype.awardGraze = function (proj) {
     proj.grazed = true;
     proj.grazePending = false;
@@ -13301,9 +12679,6 @@
     var mapRef = this.map;
     var alliesAlive = mapRef ? Math.max(0, mapRef.allies_alive) : 0;
     var alliesTotal = mapRef ? Math.max(0, mapRef.allies_total) : 0;
-    var knoxLine = this.sparedKnox
-      ? 'Knox\u2019s last ox-sled, spared in the Vermont snow, reached Dorchester Heights and hastened the British retreat from Boston.'
-      : 'Though Knox\u2019s artillery train burned in the Vermont snow, colonial resolve held firm from Boston Harbor to the Chesapeake.';
     var dragonLine = this.dragonsSlain === 1
       ? '1 Royal dragon fell to your flame.'
       : this.dragonsSlain + ' Royal dragons fell to your flame.';
@@ -13311,7 +12686,7 @@
       ? alliesAlive + ' of ' + alliesTotal + ' allied units endured the final siege.'
       : 'The allied line held to the end.';
     return '<strong>Treaty of Paris, 1781\u20131783</strong><br>' +
-           knoxLine + ' ' + allyLine + ' ' + dragonLine +
+           'Colonial resolve held firm from Boston Harbor to the Chesapeake. ' + allyLine + ' ' + dragonLine +
            ' On September 3, 1783, Britain recognized the independence of the United States.';
   };
 
@@ -13548,7 +12923,6 @@
     this.friendlyFireCount = 0;
     this.friendlyFireCooldown = 0;
     this.timeElapsed = 0;
-    this.sparedKnox = false;
     this.dragonsSlain = 0;
     this.shakeTimer = 0;
     this.shakeIntensity = 0;
@@ -13642,7 +13016,6 @@
     this.levelStartScore = cp.score;
     this.isNewBest = Boolean(cp.isNewBest);
     this.levelStartIsNewBest = Boolean(cp.isNewBest);
-    this.sparedKnox = Boolean(cp.sparedKnox);
     this.dragonsSlain = cp.dragonsSlain || 0;
     this.createLevel(true);
   };
@@ -13717,7 +13090,6 @@
           level: this.level,
           score: this.score,
           isNewBest: Boolean(this.isNewBest),
-          sparedKnox: Boolean(this.sparedKnox),
           dragonsSlain: this.dragonsSlain || 0
         });
       }
@@ -13789,26 +13161,13 @@
 
     if (showSplash && (this.mode === MODE.CAMPAIGN || this.mode === MODE.SINGLE_GAME) && cfg) {
       this.map.state = MAP_STATE.SPLASH;
-      var splashBlurb = (this.mode === MODE.CAMPAIGN && this.level === 3 && this.sparedKnox)
-        ? 'Knox\u2019s spared ox-sled reached Dorchester Heights ahead of the gale. Heartened by the sight of Ticonderoga\u2019s gun and your defection from Howe\u2019s camp, two extra Continental volunteers rallied to our line. Break the British hold on Boston and drive them to the sea.<br>&mdash;Gen. George Washington, Continental Army'
-        : cfg.blurb;
-      HUD.showSplash(cfg.title + (cfg.date ? ' (' + cfg.date + ')' : ''), splashBlurb, cfg.epigraph);
+      HUD.showSplash(cfg.title + (cfg.date ? ' (' + cfg.date + ')' : ''), cfg.blurb, cfg.epigraph);
     } else {
-      this.initLevelObjective(cfg);
-      this.map.state = MAP_STATE.PLAYING;
-      Input.calibrate();
-      Input.lastSensorTime = Utils.now();
-      Input.sensorStallWarned = false;
-      Input.acquireWakeLock();
-      HUD.showPlayingUI(Input.touchDetected, this.map.fireDisabled);
-      HUD.updateBars(this.me);
-      HUD.updateStats(this);
+      this.enterPlayingState();
     }
   };
 
-  Game.prototype.launchSplashLevel = function () {
-    if (!this.map || this.map.state !== MAP_STATE.SPLASH) return;
-    HUD.hideDisplay();
+  Game.prototype.enterPlayingState = function () {
     this.initLevelObjective(this.map.levelConfig);
     this.map.state = MAP_STATE.PLAYING;
     this.lastFrameTime = 0;
@@ -13820,6 +13179,12 @@
     HUD.showPlayingUI(Input.touchDetected, this.map.fireDisabled);
     HUD.updateBars(this.me);
     HUD.updateStats(this);
+  };
+
+  Game.prototype.launchSplashLevel = function () {
+    if (!this.map || this.map.state !== MAP_STATE.SPLASH) return;
+    HUD.hideDisplay();
+    this.enterPlayingState();
   };
 
   Game.prototype.togglePause = function () {
@@ -13847,10 +13212,6 @@
 
   Game.prototype.updatePineGroves = function (dt, map, me, fireActive, cosNegA, sinNegA) {
     var groves = map.pineGroves;
-    me.inCanopyCover = false;
-    if (me.canopyStealthTimer > 0) {
-      me.canopyStealthTimer = Math.max(0, me.canopyStealthTimer - dt);
-    }
     if (!groves || groves.length === 0) return;
 
     var meX = me.x;
@@ -13862,15 +13223,6 @@
     for (var i = 0; i < groves.length; i++) {
       var g = groves[i];
       if (g.state === 'charred') continue;
-
-      // Canopy cover check: breaks enemy dragon lock-on & makes small arms hesitate/miss
-      var cdx = meX - g.x;
-      var cdy = meY - g.y;
-      var coverR = g.r + 36;
-      if (cdx * cdx + cdy * cdy <= coverR * coverR) {
-        me.inCanopyCover = true;
-        me.canopyStealthTimer = Math.max(me.canopyStealthTimer || 0, 2500);
-      }
 
       // Ignition via player's flame cone
       if (g.state === 'intact' && fireActive) {
@@ -13939,15 +13291,12 @@
       map.signalHintTimer = Math.max(0, map.signalHintTimer - dt);
     }
 
-    // Anna's clothesline hint: trigger once when flying within 95px; strongSignalRead at 75px
+    // Anna's clothesline hint: trigger once when flying within 95px
     if (map.strongClothesline) {
       var sc = map.strongClothesline;
       var scdx = me.x - sc.x;
       var scdy = me.y - sc.y;
       var scDistSq = scdx * scdx + scdy * scdy;
-      if (!map.strongSignalRead && scDistSq <= 75 * 75) {
-        map.strongSignalRead = true;
-      }
       if (!map.signalClotheslineTriggered && scDistSq <= 95 * 95) {
         map.signalClotheslineTriggered = true;
         map.signalHintTimer = 5000;
@@ -14020,106 +13369,6 @@
     }
   };
 
-  Game.prototype.updatePowderKegs = function (dt, map, me, fireActive, cosNegA, sinNegA) {
-    var kegs = map.powderKegs;
-    if (!kegs || kegs.length === 0) return;
-    var meX = me.x;
-    var meY = me.y;
-    var coneTip = 9 + me.getEffectiveFireSize() * 0.8;
-    var windOffX = map.wind ? map.wind.x * 320 : 0;
-    var windOffY = map.wind ? map.wind.y * 320 : 0;
-
-    for (var i = 0; i < kegs.length; i++) {
-      var k = kegs[i];
-      if (k.exploded) continue;
-
-      if (!k.ignited && fireActive) {
-        var fdx = (k.x - meX) - windOffX;
-        var fdy = (k.y - meY) - windOffY;
-        var right = cosNegA * fdx - sinNegA * fdy;
-        var forward = -sinNegA * fdx - cosNegA * fdy;
-        var margin = 14;
-        if (forward > 8 - margin && forward < coneTip + margin &&
-            Math.abs(right) < (Math.max(0, forward - 9) * 0.56) + margin) {
-          k.ignited = true;
-          k.fuse = 260;
-          Particles.spawnSpark(k.x, k.y - 4, '#ffe066', 4);
-        }
-      }
-
-      if (!k.ignited) continue;
-      k.fuse -= dt;
-      if (!REDUCED_MOTION && Math.random() < 0.65) {
-        Particles.spawnSpark(k.x + (Math.random() - 0.5) * 4, k.y - 6, Math.random() < 0.4 ? '#ffe066' : '#ff922b', 1);
-      }
-
-      if (k.fuse <= 0) {
-        k.exploded = true;
-        Particles.spawnExplosion(k.x, k.y, 18);
-        Particles.spawnScorch(k.x, k.y, 26);
-        this.shakeTimer = Math.max(this.shakeTimer, 180);
-        this.shakeIntensity = Math.max(this.shakeIntensity, 5.0);
-        Sound.playCannon(Math.hypot(k.x - meX, k.y - meY));
-        this.addScore(60);
-        Particles.spawnText(k.x, k.y - 16, 'BOOM! +60', '#ffd43b', 1.12);
-
-        // Domino chain: ignite neighboring kegs within 115px
-        var chainRSq = 115 * 115;
-        for (var j = 0; j < kegs.length; j++) {
-          var nk = kegs[j];
-          if (nk.exploded || nk.ignited) continue;
-          var cdx = nk.x - k.x;
-          var cdy = nk.y - k.y;
-          if (cdx * cdx + cdy * cdy <= chainRSq) {
-            nk.ignited = true;
-            nk.fuse = 260;
-          }
-        }
-
-        // Blast damage: burn nearby enemy wagons (95px) & defeat/scatter enemy infantry (75px/115px); keep allies safe
-        var wagonRSq = 95 * 95;
-        var infKillRSq = 75 * 75;
-        var infScatterRSq = 115 * 115;
-        for (var oi = 0; oi < map.objects.length; oi++) {
-          var o = map.objects[oi];
-          if (!o.active || o.burned || o.isAlly) continue;
-          var odx = o.x - k.x;
-          var ody = o.y - k.y;
-          var odSq = odx * odx + ody * ody;
-          if (o.type === ENTITY.WAGON && odSq <= wagonRSq) {
-            o.burned = true;
-            map.wagons_burned_count += 1;
-            map.enemies_destroyed_count += 1;
-            if (map.goalMatchesType(o)) {
-              map.targets_burned = Math.min(map.targets_total, map.targets_burned + 1);
-            }
-            this.recordBurn(ENTITY.WAGON, o.x, o.y);
-            Particles.spawnExplosion(o.x, o.y, 18);
-            if (typeof map.rollWagonPickup === 'function') {
-              map.rollWagonPickup(o.x, o.y);
-            }
-          } else if (o.type === ENTITY.INFANTRY && odSq <= infScatterRSq) {
-            if (odSq <= infKillRSq) {
-              o.burned = true;
-              map.enemies_destroyed_count += 1;
-              this.recordBurn(ENTITY.INFANTRY, o.x, o.y);
-              Particles.spawnScorch(o.x, o.y, 7.5);
-              Particles.spawnSmoke(o.x, o.y);
-              Particles.spawnSpark(o.x, o.y, '#ff922b', 5);
-            } else {
-              var scLen = Math.max(1, Math.sqrt(odSq));
-              var scX = odx / scLen;
-              var scY = ody / scLen;
-              o.x = Utils.clamp(o.x + scX * 28, 40, map.width - 40);
-              o.y = Utils.clamp(o.y + scY * 28, 40, map.height - 40);
-              o.a = Math.atan2(-scX, -scY);
-            }
-          }
-        }
-      }
-    }
-  };
-
   Game.prototype.updateOxTrains = function (dt, map) {
     var trains = map.oxTrains;
     if (!trains || trains.length === 0) return;
@@ -14186,90 +13435,6 @@
     }
   };
 
-  Game.prototype.updateEscortOxCannons = function (dt, map) {
-    if (!map || !map.escortOxCannons || map.escortOxCannons.length === 0) return;
-    var list = map.escortOxCannons;
-    var margin = 95;
-    var coastalMargin = 135;
-    var isCoastal = Boolean(map.isCoastal);
-
-    for (var i = 0; i < list.length; i++) {
-      var c = list[i];
-      if (!c || c.burned) continue;
-
-      var t = c.patrolPhase || 0;
-      var ampA = c.patrolAmpA || 90;
-      var ampB = c.patrolAmpB || 42;
-      var dltX = ampA * Math.cos(t);
-      var dltY = 2 * ampB * Math.cos(2 * t);
-      var localSpeed = Math.sqrt(dltX * dltX + dltY * dltY);
-      if (localSpeed < 1e-3) localSpeed = 1;
-      var moveSpeed = c.patrolMoveSpeed || 0.019;
-      t += (moveSpeed * dt) / localSpeed;
-      c.patrolPhase = t;
-
-      var laneA = c.patrolLaneAngle || 0;
-      var cosL = Math.cos(laneA);
-      var sinL = Math.sin(laneA);
-      var lx = ampA * Math.sin(t);
-      var ly = ampB * Math.sin(2 * t);
-      var targetX = c.patrolOriginX + lx * cosL - ly * sinL;
-      var targetY = c.patrolOriginY + lx * sinL + ly * cosL;
-
-      var ny = Utils.clamp(targetY, margin, map.height - margin);
-      var maxX = isCoastal ? Math.max(margin, map.shoreX(ny) - coastalMargin) : (map.width - margin);
-      var nx = Utils.clamp(targetX, margin, maxX);
-
-      var mvx = nx - c.x;
-      var mvy = ny - c.y;
-      if (mvx * mvx + mvy * mvy > 1e-6) {
-        var desiredAngle = Math.atan2(-mvx, -mvy);
-        var curA = (typeof c.travelAngle === 'number') ? c.travelAngle : desiredAngle;
-        var diff = Utils.normalizeAngle(desiredAngle - curA);
-        var maxTurn = dt * 0.0028;
-        c.travelAngle = Utils.normalizeAngle(curA + Utils.clamp(diff, -maxTurn, maxTurn));
-      }
-
-      c.x = nx;
-      c.y = ny;
-      c.oxPhase = (c.oxPhase || 0) + dt * 0.005;
-
-      // Gentle column cohesion: bias unburned infantry of this cannon's squad alongside it
-      var units = c.escortUnits;
-      if (units && units.length > 0) {
-        var trA = (typeof c.travelAngle === 'number') ? c.travelAngle : 0;
-        var fwdX = -Math.sin(trA);
-        var fwdY = -Math.cos(trA);
-        var latX = Math.cos(trA);
-        var latY = -Math.sin(trA);
-        var maxStep = 0.024 * dt;
-        var pull = Math.min(1, dt * 0.0011);
-
-        for (var uIdx = 0; uIdx < units.length; uIdx++) {
-          var u = units[uIdx];
-          if (!u || u.burned || u.isAlly) continue;
-          var side = (uIdx % 2 === 0) ? -1 : 1;
-          var row = Math.floor(uIdx / 2);
-          var latOff = side * (32 + (row % 2) * 14);
-          var backOff = -2 - row * 19;
-          var sy = Utils.clamp(c.y + latY * latOff + fwdY * backOff, 55, map.height - 55);
-          var uMaxX = isCoastal ? Math.max(55, map.shoreX(sy) - 70) : (map.width - 55);
-          var sx = Utils.clamp(c.x + latX * latOff + fwdX * backOff, 55, uMaxX);
-          var dx = (sx - u.x) * pull;
-          var dy = (sy - u.y) * pull;
-          var dLen = Math.sqrt(dx * dx + dy * dy);
-          if (dLen > maxStep && dLen > 1e-6) {
-            dx = (dx / dLen) * maxStep;
-            dy = (dy / dLen) * maxStep;
-          }
-          u.y = Utils.clamp(u.y + dy, 55, map.height - 55);
-          var clampX = isCoastal ? Math.max(55, map.shoreX(u.y) - 70) : (map.width - 55);
-          u.x = Utils.clamp(u.x + dx, 55, clampX);
-        }
-      }
-    }
-  };
-
   Game.prototype.logic = function (dt) {
     var map = this.map;
     if (!map) return;
@@ -14294,10 +13459,6 @@
       if (this.hitFlashAlpha > 0) this.hitFlashAlpha = Math.max(0, this.hitFlashAlpha - dt * 0.0018);
       if (me) {
         Input.applyControls(me, dt, map.fireDisabled);
-        if (Input.pendingWingGust) {
-          Input.pendingWingGust = false;
-          this.triggerWingGust();
-        }
         if (map.wind) {
           var vw = map.wind;
           vw.timer += dt;
@@ -14338,10 +13499,6 @@
     }
 
     Input.applyControls(me, dt, map.fireDisabled);
-    if (Input.pendingWingGust) {
-      Input.pendingWingGust = false;
-      this.triggerWingGust();
-    }
     if (!HUD.hintFaded && (Input.keys[KEYS.UP] || Input.keys[KEYS.DOWN] || Input.keys[KEYS.LEFT] || Input.keys[KEYS.RIGHT] ||
         Input.keys[KEYS.W] || Input.keys[KEYS.A] || Input.keys[KEYS.S] || Input.keys[KEYS.D] ||
         (!map.fireDisabled && (Input.keys[KEYS.SPACE] || Input.fireButtonHeld)) || Input.joystick.active ||
@@ -14443,28 +13600,8 @@
       bb.olda = bb.a;
       bb.phase = (bb.phase || 0) + dt * bb.speed * (bBoosted ? 1.65 : 1.0);
       var bph = bb.phase;
-      var bWatchCleared = (map.wagon_count + map.ship_count > 0) &&
-                          (map.wagons_burned_count + map.ships_sunk_count >= map.wagon_count + map.ship_count);
-      var btx, bty;
-      if (map.roeCove && (bWatchCleared || map.strongSignalRead)) {
-        var rcx = map.roeCove.x;
-        var rcy = map.roeCove.y;
-        var rdx = rcx - bb.x;
-        var rdy = rcy - bb.y;
-        var rDist = Math.hypot(rdx, rdy);
-        var bSpd = (bBoosted ? 0.088 : 0.056) * dt;
-        if (rDist > 6) {
-          var bStep = Math.min(rDist, bSpd);
-          btx = bb.x + (rdx / rDist) * bStep;
-          bty = bb.y + (rdy / rDist) * bStep;
-        } else {
-          btx = rcx;
-          bty = rcy;
-        }
-      } else {
-        btx = bb.centerX + Math.sin(bph * 2) * bb.ampX;
-        bty = bb.centerY + Math.sin(bph) * bb.ampY;
-      }
+      var btx = bb.centerX + Math.sin(bph * 2) * bb.ampX;
+      var bty = bb.centerY + Math.sin(bph) * bb.ampY;
       btx = Utils.clamp(btx, map.shoreX(bty) + 75, map.width - 120);
       var bdx = btx - bb.x;
       var bdy = bty - bb.y;
@@ -14814,13 +13951,10 @@
         continue;
       }
 
-      // Goal tracking (on Yorktown, highlight active phase only)
-      if (map.is_goal(o)) {
-        var phaseOk = (map.levelIndex !== 10 || !o.yorktownPhase || o.yorktownPhase === map.yorktownPhase);
-        if (phaseOk && distSq < nearestGoalDistSq) {
-          nearestGoal = o;
-          nearestGoalDistSq = distSq;
-        }
+      // Goal tracking
+      if (map.is_goal(o) && distSq < nearestGoalDistSq) {
+        nearestGoal = o;
+        nearestGoalDistSq = distSq;
       }
 
       // British warships patrol continuously across coastal deep water
@@ -15369,9 +14503,7 @@
       var moodKey = (map.levelConfig && map.levelConfig.mood) || '';
       var isMistMood = (moodKey === 'mist');
       var isNightMood = (moodKey === 'night' || Boolean(map.mood && map.mood.isNight));
-      if (me.canopyStealthTimer > 0) {
-        enemyFireRange = Math.min(enemyFireRange, isNightMood ? 175 : 195);
-      } else if (!(this.alertTimer > 0)) {
+      if (!(this.alertTimer > 0)) {
         if (isNightMood) enemyFireRange = Math.min(enemyFireRange, 175);
         else if (isMistMood) enemyFireRange = Math.min(enemyFireRange, 195);
       }
@@ -15380,27 +14512,13 @@
         o.burned = true;
         if (o.type === ENTITY.CANNON) {
           o.telegraphTimer = 0;
-          if (!o.isEscortCannon) {
-            map.cannons_burned_count += 1;
-          }
+          map.cannons_burned_count += 1;
         }
         map.enemies_destroyed_count += 1;
         if (!isIntimidate && map.goalMatchesType(o)) {
           map.targets_burned = Math.min(map.targets_total, map.targets_burned + 1);
         }
-        if (o.type === ENTITY.CANNON && o.isEscortCannon) {
-          this.addScore(200);
-          Sound.playBurn(ENTITY.CANNON, Math.max(1, this.combo));
-          Particles.spawnText(o.x, o.y - 16, 'FIELD GUN! +200', '#ffe066', 1.18);
-          this.hitstopTimer = 35;
-          this.shakeTimer = Math.max(this.shakeTimer, 140);
-          this.shakeIntensity = Math.max(this.shakeIntensity, 3.0);
-          if (typeof map.rollWagonPickup === 'function') {
-            map.rollWagonPickup(o.x, o.y);
-          }
-        } else {
-          this.recordBurn(o.type, o.x, o.y);
-        }
+        this.recordBurn(o.type, o.x, o.y);
         if (o.type === ENTITY.CANNON) {
           Particles.spawnExplosion(o.x, o.y, 14);
         } else {
@@ -15436,18 +14554,13 @@
         if (o.type === ENTITY.CANNON) {
           // Begin readable 350ms ember telegraph instead of instant firing
           o.telegraphTimer = 350;
-        } else if (me.inCanopyCover && Math.random() < 0.6) {
-          // Enemy small-arms hesitate in smoke/pine canopy cover
-          o.cooldown = 360 + Math.random() * 240;
         } else {
-          var missSpread = me.inCanopyCover ? (Math.random() - 0.5) * 0.44 : 0;
-          var fireA = o.a + missSpread;
-          var sinA = Math.sin(fireA);
-          var cosA = Math.cos(fireA);
+          var sinA = Math.sin(o.a);
+          var cosA = Math.cos(o.a);
           var proj = map.spawnProjectile(
             ENTITY.BULLET,
             o.x - 24 * sinA, o.y - 24 * cosA,
-            fireA, -0.4 * sinA, -0.4 * cosA
+            o.a, -0.4 * sinA, -0.4 * cosA
           );
           if (proj) {
             if (enemySquad) {
@@ -15557,14 +14670,12 @@
       }
     }
 
-    // Level 10 (Yorktown): auto-advance siege phases on out-of-order clears (no invulnerability)
-    if (map.levelIndex === 10 && typeof map.isYorktownPhaseCleared === 'function') {
-      var prevPhase = map.yorktownPhase || 1;
-      while (map.yorktownPhase < 3 && map.isYorktownPhaseCleared(map.yorktownPhase)) {
-        map.yorktownPhase += 1;
-      }
-      if (map.yorktownPhase >= 3 && map.enemyDragons && map.enemyDragons.length > 0) {
-        var wokeAny = false;
+    // Level 10 (Yorktown): wake the Royal Wyverns once >= 50% of objectives are burned
+    if (map.levelIndex === 10 && !map.yorktownWyvernsAwake && map.targets_total > 0 &&
+        map.targets_burned >= Math.ceil(map.targets_total * 0.5)) {
+      map.yorktownWyvernsAwake = true;
+      var wokeAny = false;
+      if (map.enemyDragons && map.enemyDragons.length > 0) {
         for (var ydi = 0; ydi < map.enemyDragons.length; ydi++) {
           var yd = map.enemyDragons[ydi];
           if (yd && yd.dormant) {
@@ -15572,14 +14683,12 @@
             wokeAny = true;
           }
         }
-        if (wokeAny && prevPhase < 3) {
-          HUD.display('Phase 3: Sink the fleet & beware the Royal Wyverns!', 3400, '#ffe066', 'banner');
-          if (typeof Sound.playDragonScreech === 'function') {
-            Sound.playDragonScreech(0);
-          }
+      }
+      if (wokeAny) {
+        HUD.display('Royal Wyverns inbound!', 3200, '#ffe066', 'banner');
+        if (typeof Sound.playDragonScreech === 'function') {
+          Sound.playDragonScreech(0);
         }
-      } else if (map.yorktownPhase > prevPhase) {
-        HUD.display('Phase ' + map.yorktownPhase + ': Strike the inland depots!', 2800, '#ffe066', 'banner');
       }
     }
 
@@ -15591,16 +14700,6 @@
     // Level 2 (Green Mountain Boys): Knox's moving ox-sled artillery trains
     if (map.oxTrains && map.oxTrains.length > 0) {
       this.updateOxTrains(dt, map);
-    }
-
-    // Levels 3-10: mobile ox-drawn wheeled escort cannons with roaming infantry columns
-    if (map.escortOxCannons && map.escortOxCannons.length > 0) {
-      this.updateEscortOxCannons(dt, map);
-    }
-
-    // Level 1 (Lexington & Concord): powder-keg domino chains
-    if (map.powderKegs && map.powderKegs.length > 0) {
-      this.updatePowderKegs(dt, map, me, fireActive, cosNegA, sinNegA);
     }
 
     // Level 7 (Saratoga): interactive autumn pine canopy groves & firebreaks
@@ -15691,7 +14790,6 @@
       Input.releaseWakeLock();
       Sound.updateAmbient(0, false, false);
       var isCampaignComplete = (this.mode === MODE.CAMPAIGN && this.level >= LEVELS.length - 1);
-      var isKnoxChoice = (this.mode === MODE.CAMPAIGN && this.level === 2);
       var gameSelf = this;
       if (isCampaignComplete) {
         Utils.clearCheckpoint();
@@ -15711,29 +14809,11 @@
       this.pendingVictorySummary = {
         victory: true,
         heading: isCampaignComplete ? 'Campaign Complete!' : 'Victory!',
-        subtitle: isKnoxChoice
-          ? 'Ticonderoga\u2019s train lies broken in the snow. One final ox-sled remains beneath the pines\u2014spare it and cross to Washington, or burn it for the Crown.'
+        subtitle: (this.mode === MODE.CAMPAIGN && this.level === 2)
+          ? 'Ticonderoga\u2019s artillery train lies shattered in the Vermont snow.'
           : '',
         epilogue: isCampaignComplete ? this.getCampaignEpilogue() : '',
         medals: earnedMedals,
-        choices: isKnoxChoice ? [
-          {
-            label: 'Spare the Last Sled (Defection)',
-            primary: true,
-            onSelect: function () {
-              gameSelf.sparedKnox = true;
-              gameSelf.nextLevel();
-            }
-          },
-          {
-            label: 'Burn the Train (Crown Duty)',
-            primary: false,
-            onSelect: function () {
-              gameSelf.sparedKnox = false;
-              gameSelf.nextLevel();
-            }
-          }
-        ] : null,
         score: this.score,
         bestScore: this.bestScore,
         isNewBest: this.isNewBest,
@@ -15741,7 +14821,7 @@
         targetsBurned: map.targets_burned,
         targetsTotal: map.targets_total,
         timeMs: this.timeElapsed,
-        hasNextLevel: (this.mode === MODE.CAMPAIGN && this.level < LEVELS.length - 1 && !isKnoxChoice),
+        hasNextLevel: (this.mode === MODE.CAMPAIGN && this.level < LEVELS.length - 1),
         showLevelsButton: (this.mode === MODE.SINGLE_GAME),
         onReplay: isCampaignComplete ? function () {
           Utils.clearCheckpoint();
@@ -15897,7 +14977,7 @@
         if (o.type === ENTITY.WAGON) map.wagons_burned_count += 1;
         else if (o.type === ENTITY.CANNON) {
           o.telegraphTimer = 0;
-          if (!o.isEscortCannon) map.cannons_burned_count += 1;
+          map.cannons_burned_count += 1;
         }
         map.enemies_destroyed_count += 1;
         if (map.goalMatchesType(o)) {
@@ -16150,7 +15230,7 @@
       }
 
       if (!vipRepel) {
-        if (playerDist <= 580 && !(me.canopyStealthTimer > 0)) {
+        if (playerDist <= 580) {
           // Slight lead pursuit + flanking offset by dragon index (±0.45 rad)
           var leadTime = Math.min(playerDist / 0.28, 450);
           var leadX = me.x + pVx * leadTime;
@@ -16292,7 +15372,7 @@
         }
       } else {
         d.fireSize = Math.max(0, d.fireSize - 0.30 * dt);
-        if (playerDist <= 260 && Math.abs(angleToPlayerDiff) < 0.42 && d.fireCooldown <= 0 && !(me.canopyStealthTimer > 0)) {
+        if (playerDist <= 260 && Math.abs(angleToPlayerDiff) < 0.42 && d.fireCooldown <= 0) {
           d.inhaleTimer = 400;
           Particles.spawnSmoke(d.x + fx * 12, d.y + fy * 12, fx * 0.08, fy * 0.08 - 0.02, 5.5, 340, false);
           if (typeof Sound.playDragonScreech === 'function') {
@@ -16426,12 +15506,8 @@
     Renderer.render(this, alpha, rawDt);
     this.needsRedraw = false;
 
-    if (this.map) {
-      if (this.map.state === MAP_STATE.DEFEAT_LAST_FRAME) {
-        this.map.state = MAP_STATE.DEFEAT;
-      } else if (this.map.state === MAP_STATE.VICTORY_LAST_FRAME) {
-        this.map.state = MAP_STATE.VICTORY;
-      }
+    if (this.map && this.map.state === MAP_STATE.DEFEAT_LAST_FRAME) {
+      this.map.state = MAP_STATE.DEFEAT;
     }
   };
 
